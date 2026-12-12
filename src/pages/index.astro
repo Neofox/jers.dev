@@ -34,6 +34,11 @@ if (Astro.url.pathname === "/") {
   } else if (preferredLanguage(Astro.cookies.get(cookie)?.value, Astro.request.headers.get("Accept-Language")) === "ko") {
     destination = "/ko/" + Astro.url.search
   }
+  // Cache only the negotiated page in this browser. Redirects and language
+  // switches must reach the server so the preference cookie is updated.
+  if (!destination && target === null) {
+    headers.set("Cache-Control", "private, max-age=300, must-revalidate")
+  }
   if (destination) {
     headers.set("Location", destination)
     return new Response(null, { status, headers })

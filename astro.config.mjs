@@ -12,6 +12,7 @@ for (const locale of ["en", "fr", "ko"]) {
 
 export default defineConfig({
   site: "https://www.jers.dev",
+  prefetch: true,
   adapter: vercel({ maxDuration: 10 }),
   vite: { plugins: [wgslVitePlugin()] },
   redirects,

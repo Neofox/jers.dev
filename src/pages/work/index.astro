@@ -95,7 +95,7 @@ function groupName(name: string) {
                 </h1>
                 <div class="demo-intro">
                   <p>{t(...item.description)}</p>
-                  <a href={item.repository ?? localPath(item.article!, locale)} class="text-link">
+                  <a data-astro-prefetch={item.repository ? undefined : "hover"} href={item.repository ?? localPath(item.article!, locale)} class="text-link">
                     {item.repository ? "GitHub" : t("Full case study", "상세 사례")} ↗
                   </a>
                 </div>
@@ -105,6 +105,25 @@ function groupName(name: string) {
           })
         })
       }
+      <script is:inline>
+        // Paint the requested collection or demo before its interaction modules arrive.
+        {
+          const gallery = document.getElementById("page-intro")
+          const hash = location.hash.slice(1)
+          const player = Array.from(document.querySelectorAll(".demo-player")).find(el => "demo/" + el.dataset.caseStudy === hash)
+          if (player) {
+            gallery.hidden = true
+            player.hidden = false
+          } else {
+            const section = document.getElementById(hash)?.closest(".collection") ?? gallery.querySelector(".collection")
+            for (const item of gallery.querySelectorAll(".collection")) item.hidden = item !== section
+            for (const tab of gallery.querySelectorAll(".collections a")) {
+              if (tab.hash === "#" + section.id) tab.setAttribute("aria-current", "true")
+            }
+          }
+          gallery.dataset.ready = "true"
+        }
+      </script>
     </main>
   </div>
   <PortraitDock />

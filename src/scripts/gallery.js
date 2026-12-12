@@ -17,7 +17,11 @@ async function launch(player) {
   const ticket = ++revision
   const stage = player.querySelector("[data-player]")
   const key = stage.dataset.player
-  stage.textContent = t("Loading demo…", "데모를 불러오는 중…")
+  // Don't flash a loading message for modules already in the browser cache.
+  stage.replaceChildren()
+  const waiting = setTimeout(() => {
+    if (revision === ticket) stage.textContent = t("Loading demo…", "데모를 불러오는 중…")
+  }, 180)
   try {
     const { mount } = await galleryLoaders[key]()
     if (revision !== ticket) return
@@ -48,12 +52,26 @@ async function launch(player) {
     retry.textContent = t("Try opening the demo again", "데모 다시 열기")
     retry.onclick = () => launch(player)
     stage.replaceChildren(retry)
+  } finally {
+    clearTimeout(waiting)
+  }
+}
+
+// Warm a single demo on intent. Only launch() mounts it or records an interaction.
+if (!navigator.connection?.saveData && !navigator.connection?.effectiveType?.includes("2g")) {
+  for (const link of document.querySelectorAll('a[href^="#demo/"]')) {
+    const player = players.find(node => link.hash === "#demo/" + node.dataset.caseStudy)
+    if (!player) continue
+    const key = player.querySelector("[data-player]").dataset.player
+    const warm = () => galleryLoaders[key]().catch(() => {})
+    for (const event of ["pointerenter", "focus"]) link.addEventListener(event, warm, { once: true })
   }
 }
 
 function render(initial = false) {
   const hash = location.hash.slice(1)
   const player = players.find((node) => "demo/" + node.dataset.caseStudy === hash)
+  if (player && player === active) return
   const last = active?.dataset.caseStudy
   if (active) {
     revision++
@@ -95,7 +113,7 @@ function render(initial = false) {
     if (entry && !entry.closest("[hidden]")) entry.scrollIntoView({ block: "nearest" })
   }
 }
-gallery.dataset.ready = "true"
+
 // Do not let a second press of the active tab jump past the navigation.
 for (const tab of tabs)
   tab.addEventListener("click", (event) => {

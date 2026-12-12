@@ -5,8 +5,8 @@
 }
 :root {
   --mono: "Plex Mono", ui-monospace, monospace;
-  --page: 1320px;
-  --inset: min(4.6vw, 61px);
+  --page: clamp(1060px, 150svh, 1320px);
+  --inset: min(4.6vw, 6.5svh, 61px);
   --inner: calc(var(--page) - 2 * var(--inset));
 }
 body {
@@ -21,9 +21,9 @@ body {
 .portfolio-header {
   display: flex;
   align-items: center;
-  min-height: clamp(66px, 8.1vw, 92px);
+  min-height: clamp(62px, 8.6svh, 84px);
   border-bottom: 1px solid var(--border);
-  font-size: clamp(13px, 1.41vw, 16px);
+  font-size: clamp(13px, 1.35vw, 15px);
   position: relative;
   letter-spacing: -0.025em;
 }
@@ -112,6 +112,28 @@ body {
   }
 }
 
+.shell .footer-inner {
+  max-width: none;
+  padding: clamp(6px, 1svh, 14px) var(--inset);
+}
+@media (min-width: 661px) {
+  /* Let the landscape take the space left by the header, skills and footer.
+     The document can still grow for large text and short windows. */
+  .shell:has(#stage-home:not([hidden])) {
+    min-height: min(100svh, 1040px, 90vw);
+    display: flex;
+    flex-direction: column;
+  }
+  .shell #main:has(#stage-home:not([hidden])),
+  #stage-home:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  #stage-home .hero {
+    flex: 1 0 auto;
+  }
+}
 #stage-home {
   max-width: none;
   padding: 0;
@@ -127,8 +149,8 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: clamp(415px, 49cqw, 635px);
-  padding: 4cqw var(--inset);
+  min-height: min(355px, 48cqw);
+  padding: 2.4cqw var(--inset);
 }
 #stage-home .hero:before {
   position: absolute;
@@ -173,15 +195,15 @@ body {
   font-weight: 400;
 }
 #stage-home h1 {
-  font: 600 8.4cqw/0.975 var(--font-display);
+  font: 600 min(8.1cqw, 10.8svh)/0.975 var(--font-display);
   letter-spacing: -0.064em;
-  margin: 2.05cqw 0 2.15cqw -0.035em;
+  margin: 1.6cqw 0 1.65cqw -0.035em;
 }
 #stage-home h1 span {
   color: var(--accent);
 }
 #stage-home .story p {
-  font-size: clamp(17px, 2.14cqw, 26px);
+  font-size: clamp(17px, 2cqw, 24px);
   line-height: 1.4;
   letter-spacing: -0.035em;
   color: #d6e8ec;
@@ -191,7 +213,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2.7cqw;
-  margin-top: 2.9cqw;
+  margin-top: 2.1cqw;
   font-size: clamp(12px, 1.36cqw, 16px);
   pointer-events: auto;
 }
@@ -210,7 +232,7 @@ body {
 #stage-home .primary {
   background: var(--accent);
   color: #0a231d;
-  min-height: clamp(42px, 4.6cqw, 55px);
+  min-height: clamp(42px, 4.1cqw, 50px);
   padding: 0 20px;
   border-radius: 44px;
   gap: 1.2em;
@@ -266,7 +288,8 @@ body {
   position: absolute;
   left: 51.5%;
   top: 44%;
-  width: 38.8cqw;
+  height: min(82%, 38.8cqw);
+  width: auto;
   transform: translate(-50%, -50%);
   aspect-ratio: 1;
   display: block;
@@ -368,6 +391,7 @@ body {
     mask-image: linear-gradient(transparent, #000 8%, #000 94%, transparent);
   }
   #stage-home .art .portrait-home {
+    height: auto;
     width: min(64cqw, 319px);
     top: 45%;
     left: 50%;
@@ -462,7 +486,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3.5cqw;
-  margin-top: clamp(14px, 2.05cqw, 23px);
+  margin-top: clamp(12px, 1.75svh, 20px);
 }
 #stage-home .choices article {
   position: relative;
@@ -479,21 +503,21 @@ body {
   gap: 1cqw;
   margin: 0;
   color: var(--fg);
-  font: 550 clamp(14px, 1.69cqw, 21px)/1.35 var(--font-body);
+  font: 550 clamp(14px, 1.64cqw, 19px)/1.35 var(--font-body);
   letter-spacing: -0.04em;
 }
 #stage-home .choices canvas {
   flex: none;
   display: block;
-  width: clamp(29px, 3.6cqw, 40px);
+  width: clamp(29px, 3.2cqw, 37px);
   aspect-ratio: 1;
-  height: clamp(29px, 3.6cqw, 40px);
+  height: clamp(29px, 3.2cqw, 37px);
 }
 #stage-home .choices p {
   color: #afc4ca;
-  line-height: 1.55;
+  line-height: 1.45;
   letter-spacing: -0.02em;
-  font-size: clamp(12px, 1.37cqw, 16px);
+  font-size: clamp(12px, 1.25cqw, 15px);
   text-wrap: pretty;
 }
 #stage-home .choices a {
@@ -524,7 +548,7 @@ body {
   text-underline-offset: 4px;
 }
 #stage-home .skills {
-  padding: 1cqw var(--inset) 2.4cqw;
+  padding: 0 var(--inset) clamp(10px, 1.6svh, 21px);
 }
 @media (hover: hover) and (pointer: fine) {
   #stage-home .choices article:not(:hover):not(:focus-within) a {
@@ -596,6 +620,25 @@ body {
   #stage-home .choices a,
   #stage-home .skybar .how {
     min-height: 44px;
+  }
+}
+
+@media (min-width: 661px) and (max-width: 960px) and (orientation: portrait) {
+  .shell:has(#stage-home:not([hidden])) {
+    min-height: min(100svh, 116vw);
+  }
+  #stage-home .hero {
+    max-height: 56cqw;
+  }
+  #stage-home .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2cqw 5cqw;
+  }
+  #stage-home .choices h3 {
+    font-size: 16px;
+  }
+  #stage-home .choices p {
+    font-size: 14px;
   }
 }
 

@@ -15,16 +15,17 @@ const { current, workHref = "/work/" } = Astro.props
   <SiteBrand home={current === "home"} />
   <nav aria-label={ko ? "포트폴리오 메뉴" : "Portfolio sections"}>
     <a
+      data-astro-prefetch="load"
       data-nav="home"
       href={current === "home" ? "#home" : localPath("/", locale)}
       aria-current={current === "home" ? "page" : undefined}
     >
       {ko ? "소개" : "About"}
     </a>
-    <a data-nav="career" href={localPath("/career/", locale)} aria-current={current === "career" ? "page" : undefined}>
+    <a data-astro-prefetch="load" data-nav="career" href={localPath("/career/", locale)} aria-current={current === "career" ? "page" : undefined}>
       {ko ? "경력" : "Career"}
     </a>
-    <a data-nav="work" href={localPath(workHref, locale)} aria-current={current === "work" ? "page" : undefined}>
+    <a data-astro-prefetch="load" data-nav="work" href={localPath(workHref, locale)} aria-current={current === "work" ? "page" : undefined}>
       {ko ? "작업" : "Work"}
     </a>
   </nav>

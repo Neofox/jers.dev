@@ -4,7 +4,7 @@
   letter-spacing: -0.025em;
 }
 .work-index main {
-  padding: clamp(20px, 3.7vw, 50px) 0 100px;
+  padding: clamp(20px, 4svh, 48px) 0 clamp(24px, 4svh, 52px);
 }
 .work-headline,
 .demo-navigation,
@@ -16,7 +16,7 @@
   flex-wrap: wrap;
 }
 .work-index h1 {
-  font: 600 clamp(36px, 5.6vw, 74px)/1.04 var(--font-display);
+  font: 600 clamp(36px, min(5.35vw, 7.5svh), 68px)/1.04 var(--font-display);
   letter-spacing: -0.06em;
 }
 .work-index h1 span,
@@ -55,7 +55,7 @@
   margin-top: 28px;
 }
 .gallery {
-  margin-top: clamp(17px, 3vw, 40px);
+  margin-top: clamp(17px, 3.6svh, 36px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(11px, 1.3vw, 18px);
@@ -66,9 +66,9 @@
   gap: min(1.6vw, 23px);
   border: 1px solid var(--border);
   border-radius: 15px;
-  min-height: clamp(99px, 11vw, 152px);
+  min-height: clamp(99px, min(10vw, 16svh), 145px);
   height: 100%;
-  padding: clamp(12px, 1.4vw, 20px);
+  padding: clamp(12px, min(1.4vw, 1.8svh), 18px);
   background: linear-gradient(120deg, #519fc213, transparent);
   transition:
     background-color 0.2s,
@@ -81,7 +81,7 @@
   background-color: #53ffda0d;
 }
 .entry canvas {
-  width: clamp(55px, 8.6vw, 112px);
+  width: clamp(55px, min(8vw, 12svh), 104px);
   aspect-ratio: 1;
   height: auto;
   flex: none;
@@ -90,7 +90,7 @@
 .entry strong {
   display: block;
   font-weight: 550;
-  font-size: clamp(15px, 1.74vw, 22px);
+  font-size: clamp(15px, min(1.74vw, 2.4svh), 21px);
   letter-spacing: -0.04em;
 }
 .entry > span:nth-child(2) {
@@ -100,7 +100,7 @@
 }
 .entry span span {
   display: block;
-  font-size: clamp(12px, 1.32vw, 16px);
+  font-size: clamp(12px, min(1.32vw, 1.9svh), 15px);
   color: var(--muted);
   margin: 3px 0 5px;
   line-height: 1.4;
@@ -114,9 +114,6 @@
 }
 html[data-motion="on"] .entry:hover > span:last-child {
   transform: translate(2px, -2px);
-}
-.demo-player {
-  margin-top: -1.6vw;
 }
 .demo-navigation {
   gap: 8px;
@@ -151,17 +148,24 @@ html[data-motion="on"] .entry:hover > span:last-child {
 }
 @media (max-width: 660px) {
   .work-index main {
-    padding-top: 6vw;
+    padding-block: 4vw 64px;
+  }
+  .work-index main:has(.demo-player:not([hidden])) {
+    padding-top: 0;
   }
   .work-headline {
-    gap: 16px;
+    gap: 10px;
   }
   .gallery {
     grid-template-columns: 1fr;
+    margin-top: 15px;
+    gap: 9px;
   }
   .gallery .entry {
     gap: 12px;
-    min-height: 82px;
+    min-height: 76px;
+    line-height: 1.25;
+    padding: 8px 12px;
   }
   .entry canvas {
     width: clamp(56px, 14vw, 78px);
@@ -176,6 +180,7 @@ html[data-motion="on"] .entry:hover > span:last-child {
   }
   .demo-navigation {
     font-size: 13px;
+    margin-bottom: 5px;
   }
   .demo-player {
     margin-inline: -1.6vw;
@@ -205,19 +210,35 @@ html[data-motion="on"] .entry:hover > span:last-child {
   }
 }
 @media (min-width: 768px) {
+  .work-index main:has(.demo-player:not([hidden])) {
+    padding-block: 0 14px;
+  }
+  .demo-player:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(18px, 2.6vw, 36px);
+  }
+  .demo-player :is(.demo-navigation, .visual-stage) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
   .demo-player .demo-navigation {
-    margin-bottom: 12px;
+    margin-bottom: 5px;
+    font-size: 13px;
   }
   .demo-player h1 {
-    font-size: clamp(36px, 4.6vw, 58px);
+    font-size: clamp(28px, min(3.5vw, 4.7svh), 46px);
+    margin-bottom: 16px;
   }
   .demo-intro {
-    margin: 10px 0 18px;
+    margin: 0 0 16px;
     align-items: center;
     flex-wrap: nowrap;
   }
   .demo-intro p {
-    font-size: clamp(14px, 1.45vw, 17px);
+    font-size: clamp(14px, min(1.3vw, 1.88svh), 16px);
+    line-height: 1.45;
   }
 }
 

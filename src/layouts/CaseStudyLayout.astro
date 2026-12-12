@@ -63,18 +63,18 @@ const group = employer === "Independent" ? "side-projects" : employer.toLowerCas
 
 <style is:global>
   .study {
-    width: min(calc(100% - 2 * var(--gutter)), 1080px);
+    width: min(calc(100% - 2 * var(--inset)), var(--inner), 1080px);
     margin: 0 auto;
     footer {
       padding: 24px 0;
       border-bottom: 1px solid var(--border);
     }
     .opening {
-      padding: clamp(40px, 7vw, 88px) 0 32px;
+      padding: clamp(24px, 4.5svh, 54px) 0 24px;
     }
     h1 {
-      max-width: 15ch;
-      font-size: clamp(42px, 7vw, 92px);
+      max-width: 19ch;
+      font-size: clamp(34px, min(6vw, 7.4svh), 72px);
       line-height: 1;
       letter-spacing: -0.045em;
       margin: 16px 0 24px;
@@ -86,7 +86,7 @@ const group = employer === "Independent" ? "side-projects" : employer.toLowerCas
     }
     .lead {
       max-width: 57ch;
-      font-size: clamp(18px, 2vw, 24px);
+      font-size: clamp(16px, min(1.8vw, 2.4svh), 21px);
       line-height: 1.5;
     }
     .byline,

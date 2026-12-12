@@ -4865,7 +4865,7 @@ html[data-motion="off"] .portrait-aside:not(.is-shown) {
   ::view-transition-group(project-name), ::view-transition-group(company-name) { z-index: 2; }
   ::view-transition-group(profile-photo) {
     z-index: 3;
-    animation-duration: 460ms;
+    animation-duration: 340ms;
     animation-timing-function: cubic-bezier(.32, 0, .16, 1);
   }
   ::view-transition-image-pair(project-preview) { overflow: clip; border-radius: 7px; }
@@ -4885,13 +4885,13 @@ html[data-motion="off"] .portrait-aside:not(.is-shown) {
   }
   ::view-transition-new(career-second) { animation-delay: 35ms; }
   ::view-transition-new(career-third) { animation-delay: 70ms; }
-  html:active-view-transition-type(forward) { --page-arrival: 12px; }
-  html:active-view-transition-type(backward) { --page-arrival: -12px; }
+  html:active-view-transition-type(forward) { --page-arrival: 6px; }
+  html:active-view-transition-type(backward) { --page-arrival: -6px; }
   html:is(:active-view-transition-type(forward), :active-view-transition-type(backward))::view-transition-old(root) {
-    animation: page-leave 150ms ease-out both;
+    animation: page-leave 105ms ease-out both;
   }
   html:is(:active-view-transition-type(forward), :active-view-transition-type(backward))::view-transition-new(root) {
-    animation: page-enter 210ms cubic-bezier(.2,.7,.2,1) both;
+    animation: page-enter 145ms cubic-bezier(.2,.7,.2,1) both;
   }
 }
 @keyframes study-intro {

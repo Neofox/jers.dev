@@ -294,12 +294,21 @@ body {
   border-radius: 50%;
 }
 #stage-home .portrait-aside.is-home {
-  left: var(--inset);
-  bottom: 5px;
-  max-width: 47%;
+  z-index: 3;
+  left: calc(51.5% + 9.5cqw);
+  top: 42%;
+  translate: 0 -50%;
+  max-width: min(244px, calc(48.5% - 11cqw));
+  font-size: clamp(12px, 1.1cqw, 14px);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#stage-home .portrait-aside.is-home.is-shown {
+  pointer-events: auto;
 }
 #stage-home .portrait-aside.is-home:after {
-  display: none;
+  top: calc(50% - 6px);
+  left: -5px;
 }
 #stage-home .cap {
   color: var(--muted);
@@ -389,14 +398,15 @@ body {
     padding: 0 16px;
   }
   #stage-home .portrait-aside.is-home {
-    position: relative;
-    order: 1;
-    inset: auto;
-    max-width: 90%;
-    margin-top: -10px;
+    left: 50%;
+    top: 70%;
+    translate: -50% -50%;
+    max-width: min(92%, 312px);
+    text-align: center;
   }
-  #stage-home .portrait-aside:not(.is-shown) {
-    display: none;
+  #stage-home .portrait-aside.is-home:after {
+    top: -5px;
+    left: calc(50% - 6px);
   }
   #stage-home .cap {
     gap: 10px;
@@ -591,8 +601,8 @@ body {
 
 /* Blend the edges of the scene where the layout no longer reaches the viewport. */
 @media (min-width: 1321px) {
-  #stage-home .hero {
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  #stage-home .art canvas {
+    mask-image: linear-gradient(90deg, transparent 5%, #000 38%, #000 83%, transparent);
   }
 }
 #stage-home .art {

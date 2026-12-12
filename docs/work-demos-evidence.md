@@ -39,7 +39,7 @@ Every demo is labelled "Working demo · sample data" on the page. Real captures 
 - **Keyboard path (portfolio addition):** `]` / `[` (or the ‹ › buttons) step through snap targets: room, door, window and column corners. In Select they step through measurements and elements instead. Enter or "Place point" / "Select item" places the point or selects the item. Arrow keys orbit, and W A S D / Q E move in first-person.
 
 **Simplified or synthetic**
-- The room, elements, GlobalIds and capture dots are invented. Rendering is a small SVG projection, not Three.js or Gaussian splats.
+- The room, elements and GlobalIds are synthetic. The portfolio renders a procedural point cloud on Canvas and projects measurements and solid geometry into SVG using the same camera. Scan/Solid and the example box are portfolio additions. No customer capture data is used.
 - Snapping is limited to points and axes; the drafter's 2D plan snapping is not shown.
 - There is no point dragging in Select mode, and only the X/Y/Z max sliders.
 - Save is disabled.

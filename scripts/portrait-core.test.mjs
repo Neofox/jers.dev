@@ -7,6 +7,7 @@ import {
   formatCost,
   formatCount,
   formatLatency,
+  isModelReaction,
 } from "../public/portrait-core.mjs"
 
 const highPriority = ["open_project", "open_demo", "download_resume"]
@@ -288,4 +289,22 @@ test("drawer readouts render a dash for anything but a finite, non-negative numb
   assert.equal(formatLatency(420), "420 ms")
   assert.equal(formatCount(0), "0")
   assert.equal(formatCount(7000), "7,000")
+})
+
+test("home changes only on an explicit model decision with a known face", () => {
+  const faces = ["neutral", "smile"]
+  const ok = { react: true, expression: "smile", fallback: null }
+  assert.equal(isModelReaction(ok, faces), true)
+  for (const change of [{ react: false }, { react: undefined }, { expression: "missing" },
+    { fallback: "low_confidence" }, { fallbackReason: "network" }, { fallbackReason: "cap" }]) {
+    assert.equal(isModelReaction({ ...ok, ...change }, faces), false)
+  }
+})
+
+test("a decision that resolves after leaving the page is ignored", async () => {
+  const { scheduler, applied } = setup()
+  scheduler.trigger("open_demo", "example")
+  scheduler.cancelPending()
+  await flush()
+  assert.deepEqual(applied, [])
 })

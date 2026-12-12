@@ -154,58 +154,22 @@ export function mountAurora(home) {
         c.fillRect(x - 2.9, y - 0.35, 5.8, 0.7)
       }
     }
-    c.globalCompositeOperation = "source-over"
-    c.globalAlpha = 1
-    c.save()
-    c.beginPath()
-    c.rect(0, 0, w, h * 0.724)
-    c.clip()
-    const orb = c.createRadialGradient(X - R * 0.12, Y + R * 0.24, R * 0.1, X, Y, R)
-    for (const [p, col] of [
-      [0, deep],
-      [0.67, sea],
-      [0.87, cloud],
-      [0.975, deep],
-      [1, tide],
-    ])
-      orb.addColorStop(p, col)
-    c.beginPath()
-    c.arc(X, Y, R, 0, tau)
-    c.fillStyle = orb
-    c.fill()
-    c.save()
-    c.clip()
-    c.globalCompositeOperation = "lighter"
+    // A second, finer curtain follows the ridge. Stagger the folds and
+    // let each vertical ray fade into the night before reaching the peak.
     for (let i = 0; i < 6300; i++) {
-      const x = rand() * 2 - 1,
-        y = rand() * 2 - 1
-      const z = sqrt(Math.max(0, 1 - x * x - y * y)),
-        p = x * 7 + y * 2 + sin(y * 7 + z * 4)
-      const v = 0.009 + 0.063 * Math.pow(0.5 + 0.5 * cos(p + cos(p * 2 + y * 7) + sin(y * 11 + 3 * z)), 4)
-      c.fillStyle = i % 3 === 0 ? ice : pink
-      point(c, X + x * R, Y + y * R, rand() * 1.5 + 1, v)
+      const u = rand()
+      const fold = sin(11 * u + sin(17 * u)) * 0.06 + 0.023 * cos(25 * u)
+      const edge = (0.57 - 0.32 * u + fold) * h
+      const t = rand()
+      const v = (0.6 + 0.4 * sin(84 * u)) * (0.55 + 0.45 * cos(17 * u))
+      const x = u * w
+      const y = edge - t * t * 0.36 * h
+      c.fillStyle = u > 0.72 || i % 3 ? ice : pink
+      c.globalAlpha = rand() * v * 0.085 * (1 - t)
+      c.fillRect(x, y - 0.075 * h, 0.9, 0.075 * h)
     }
-    lamp(c, X + R * 0.73, Y - R * 0.62, R * 0.93, pink, 0.24)
-    lamp(c, X - R * 0.71, Y + R * 0.19, R * 0.65, ice, 0.34)
-    c.restore()
-    c.globalCompositeOperation = "lighter"
-    for (const [r, o, l] of [
-      [1, 0.065, 10],
-      [1, 0.13, 4],
-      [1, 0.78, 1.15],
-    ]) {
-      c.beginPath()
-      c.arc(X, Y, R * r, 0, tau)
-      c.strokeStyle = ice
-      c.lineWidth = l
-      c.globalAlpha = o
-      c.stroke()
-    }
-    lamp(c, X - R * 0.88, Y - R * 0.47, R * 0.39, ice, 0.28)
-    lamp(c, X + R * 0.88, Y + R * 0.47, R * 0.38, star, 0.31)
     c.globalCompositeOperation = "source-over"
     c.globalAlpha = 1
-    c.restore()
     const shore = 0.724 * h
     const portrait = $(".portrait-home")
     portrait.style.setProperty(

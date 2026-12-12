@@ -1389,10 +1389,10 @@ import { selectAnalyticsStudy } from "./analytics.js"
     if (type === "resume") {
       $("dialog-label").textContent = t("Résumé · English / 한국어", "이력서 · 한국어 / English")
       $("dialog-body").innerHTML = `<h2 id="dialog-title" data-focus-id="resume-heading">${t("Experience, in detail.", "이력서")}</h2>
-        <p>${t("The Korean résumé is the current version. Both PDFs open in a new tab.", "한국어 이력서가 최신본입니다. 두 PDF 모두 새 탭에서 열립니다.")}</p>
+        <p>${t("Choose a language to open the PDF in a new tab.", "언어를 선택하면 새 탭에서 이력서 PDF가 열립니다.")}</p>
         <div class="resume-choices">
-          <a href="/assets/resume-ko.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="ko" data-focus-id="resume-korean"><span>${t("KO · Current", "KO · 최신본")}</span><strong lang="ko">한국어</strong><small lang="ko">이력서 PDF 열기 ↗</small></a>
-          <a href="/assets/resume-en.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="en" data-focus-id="resume-english"><span>${t("EN · Earlier version", "EN · 이전 버전")}</span><strong lang="en">English</strong><small>${t("Open résumé PDF ↗", "영문 이력서 PDF 열기 ↗")}</small></a>
+          <a href="/assets/resume-ko.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="ko" data-focus-id="resume-korean"><span>KO · PDF</span><strong lang="ko">한국어</strong><small lang="ko">이력서 PDF 열기 ↗</small></a>
+          <a href="/assets/resume-en.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="en" data-focus-id="resume-english"><span>EN · PDF</span><strong lang="en">English</strong><small>${t("Open résumé PDF ↗", "영문 이력서 PDF 열기 ↗")}</small></a>
         </div>`
     }
     $("detail-dialog").showModal()

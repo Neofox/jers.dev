@@ -3077,9 +3077,6 @@ html[data-motion="on"] .illo.is-live .tr-arrow .ui-icon {
   fill-opacity: 0.85;
   stroke: #ffb37a;
 }
-.bm-dot {
-  fill: var(--fg-soft);
-}
 .bm-section {
   stroke: var(--accent);
   stroke-width: 1.2;
@@ -4440,16 +4437,6 @@ dialog::backdrop {
   background: inherit;
   rotate: 45deg;
 }
-.portrait-aside.is-home {
-  left: var(--space-4);
-  bottom: 52px;
-  max-width: calc(100% - 2 * var(--space-4));
-}
-.portrait-aside.is-home::after {
-  top: -5px;
-  left: 32%;
-}
-
 /* Dock: the portrait as a bubble on every stage but Home. */
 .portrait-dock {
   position: fixed;

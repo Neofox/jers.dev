@@ -30,6 +30,12 @@ export function createAsideHold({ now, maxAgeMs = 30000 }) {
   }
 }
 
+// Offline, rate-limit and low-confidence defaults aren't decisions to change the hero.
+export function isModelReaction(response, expressions) {
+  return response?.react === true && !response.fallback && !response.fallbackReason &&
+    expressions.includes(response.expression)
+}
+
 export function createScheduler({
   now,
   send,
@@ -135,6 +141,7 @@ export function createScheduler({
   return {
     trigger,
     fallback,
+    cancelPending() { sequence++ },
     recent: () => recent.slice(),
   }
 }

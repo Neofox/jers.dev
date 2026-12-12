@@ -8,7 +8,7 @@ const locale = localeFromPath(Astro.url.pathname)
 const ko = locale === "ko"
 const resumes = [
   { language: "ko", label: "한국어 이력서 (PDF)" },
-  { language: "en", label: ko ? "영문 이력서 (이전 버전)" : "English résumé (earlier PDF)" },
+  { language: "en", label: ko ? "영문 이력서 (PDF)" : "English résumé (PDF)" },
 ]
 if (!ko) resumes.reverse()
 ---

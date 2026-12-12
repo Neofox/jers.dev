@@ -9,6 +9,7 @@ import {
   formatCost,
   formatCount,
   formatLatency,
+  isModelReaction,
   portraitSizes,
   portraitSources,
 } from "../../public/portrait-core.mjs"
@@ -103,7 +104,7 @@ function init(korean) {
   function spokenAside(response, itemId) {
     return response.asideText && ko ? asideFor(response, itemId) : response.asideText
   }
-  // The intensity pop runs on the bordered face at home and on the whole bubble in the dock.
+  // The intensity pop runs on the cutout at home and on the whole bubble in the dock.
   const surfaces = [
     { home: true, button: $("portrait-home"), face: $("portrait-home-face"), aside: $("portrait-home-aside") },
     { home: false, button: $("portrait-dock-button"), face: $("portrait-dock-face"), aside: $("portrait-dock-aside") },
@@ -112,7 +113,7 @@ function init(korean) {
   let catalog = null
   let latest = null
   let shownAside = null
-  let face = $("portrait-home") ? "grin" : "neutral"
+  let face = "neutral"
   let muted = store("localStorage", KEY.muted) === "1"
   let asideTimer = 0
   let pending = 0
@@ -168,21 +169,13 @@ function init(korean) {
     )
   }
 
-  // `face` only changes once the home layer has really loaded, so the tag, name and drawer never
-  // describe a face that failed to load.
-  function setFace(expression, intensity = 0) {
-    for (const surface of surfaces) {
-      swap(surface, expression).then((ok) => {
-        if (!ok) return
-        if (surface === surfaces[0]) {
-          face = expression
-          if (surface.home) $("portrait-home-tag").textContent = faceName(expression)
-          syncNames()
-          if (drawer.open) render()
-        }
-        if (surface === active()) pop(surface, intensity)
-      })
-    }
+  async function setFace(expression, intensity = 0) {
+    const surface = active()
+    if (!await swap(surface, expression) || surface !== active()) return
+    face = expression
+    syncNames()
+    if (drawer.open) render()
+    pop(surface, intensity)
   }
 
   // ─── Asides and names ────────────────────────────────────────────────
@@ -252,8 +245,10 @@ function init(korean) {
 
   function apply(raw, situation) {
     if (muted || !raw || typeof raw !== "object") return
+    const decided = isModelReaction(raw, catalog.expressions)
     const response = {
       ...raw,
+      react: active().home ? decided : raw.react,
       expression: known(raw.expression) ? raw.expression : defaultFor(situation.itemId),
       asideText: typeof raw.asideText === "string" && raw.asideText ? raw.asideText : null,
       intensity: Math.max(0, Math.min(3, Math.round(Number(raw.intensity) || 0))),
@@ -261,7 +256,7 @@ function init(korean) {
     latest = { response, situation }
     if (response.react !== false) {
       store("sessionStorage", "portrait-last-reaction", JSON.stringify(latest))
-      if (!response.fallbackReason && !response.fallback) document.dispatchEvent(new Event("portrait:reacted"))
+      if (decided) document.dispatchEvent(new Event("portrait:reacted"))
       shownAside = spokenAside(response, situation.itemId)
       setFace(response.expression, response.intensity)
       present(shownAside)
@@ -271,7 +266,7 @@ function init(korean) {
   }
 
   function restoreReaction() {
-    if (muted || !catalog) return
+    if (muted || !catalog || active().home) return
     try {
       const saved = JSON.parse(store("sessionStorage", "portrait-last-reaction"))
       if (!known(saved?.response?.expression) || !ACTIONS.has(saved.situation?.action) ||
@@ -485,8 +480,29 @@ function init(korean) {
     store("sessionStorage", "portrait-last-flick", String(now))
     request("flick_portrait", "event:flick")
   })
+  // A return via the back/forward cache or a legacy hash must start just like a fresh visit.
+  const original = $("portrait-home-face")?.firstElementChild.cloneNode()
+  function resetHome() {
+    scheduler.cancelPending()
+    const home = active()
+    home.token++
+    home.face.replaceChildren(original.cloneNode())
+    latest = shownAside = null
+    face = "neutral"
+    present(null)
+    syncNames()
+    if (drawer.open) render()
+  }
+  window.addEventListener("pagehide", event => {
+    if (event.persisted && active().home) resetHome()
+  })
+  let previousStage = document.body.dataset.stage
   function syncDock() {
     const stage = document.body.dataset.stage
+    if (stage !== previousStage) {
+      previousStage = stage
+      if (active().home) resetHome()
+    }
     const show = Boolean(stage) && stage !== "home" && !document.querySelector("dialog[open]")
     if (dock.hidden === !show) return
     dock.hidden = !show
@@ -611,6 +627,7 @@ function init(korean) {
     const reason = response?.fallbackReason ?? response?.fallback ?? null
     $("pd-fallback").hidden = !reason
     $("pd-fallback").textContent = (korean?.fallbacks ?? FALLBACK_COPY)[reason] ?? (reason ? (ko ? "기본 표정을 보여 드려요." : "Fallback, showing the default face") : "")
+    if (reason && active().home) $("pd-fallback").textContent = ko ? "모델에서 표정을 선택하지 않아 기존 표정을 유지했어요." : "No expression selected by the model. I kept the same face."
     renderQuestions(response, situation?.itemId)
     const usage = response?.usage
     const cachedTokens = usage?.input_tokens_details?.cached_tokens
@@ -630,16 +647,7 @@ function init(korean) {
     $("pd-close").focus({ preventScroll: true })
     if (motionEnabled() && drawer.animate) drawer.animate(DRAWER_IN, { duration: 240, easing: EASE_OUT })
   }
-  // A local expression preview is separate from the last model decision.
-  $("portrait-home")?.addEventListener("click", () => {
-    if (muted) return openDrawer()
-    const faces = ["grin", "thinking", "smile"]
-    latest = null
-    shownAside = null
-    showAside(null)
-    setFace(faces[(faces.indexOf(face) + 1) % faces.length])
-  })
-  for (const id of ["portrait-dock-button", "portrait-hint"])
+  for (const id of ["portrait-home", "portrait-dock-button", "portrait-hint"])
     $(id)?.addEventListener("click", openDrawer)
   drawer.addEventListener("close", () => {
     syncDock()

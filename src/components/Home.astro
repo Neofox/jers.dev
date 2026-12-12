@@ -68,20 +68,21 @@ const capabilities = [
         class="portrait-home"
         id="portrait-home"
         type="button"
-        aria-label={ko ? "표정 바꾸기" : "Change my expression"}
+        aria-haspopup="dialog"
+        aria-controls="portrait-dialog"
+        aria-label={ko ? "왜 이런 표정일까요?" : "Why this face?"}
       >
         <span class="pf-face" id="portrait-home-face"><PortraitImage surface="home" /></span>
-        <span class="sr-only" id="portrait-home-tag">{ko ? "활짝 웃음" : "grin"}</span>
       </button>
       <canvas class="floor" aria-hidden="true"></canvas>
       <canvas class="gpu" aria-hidden="true"></canvas>
+      <p class="portrait-aside is-home" id="portrait-home-aside" aria-hidden="true"></p>
       <div class="skybar">
         <button class="how" type="button" id="portrait-hint" aria-haspopup="dialog" aria-controls="portrait-dialog">
           <span>{ko ? "장면 제작 과정" : "Behind the scenes"}</span><span aria-hidden="true">↗</span>
         </button>
       </div>
     </div>
-    <p class="portrait-aside is-home" id="portrait-home-aside" aria-hidden="true"></p>
   </div>
   <div class="skills">
     <h2 class="cap">

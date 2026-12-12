@@ -1,3 +1,4 @@
+import { createRoomScan } from "./beamo-scan.js"
 import { uiText } from "./demo-locale.js"
 import { demoShell, motionEnabled } from "./shared.js"
 
@@ -27,6 +28,14 @@ function markup() {
         </div>
       </div>
       <div class="bm-view">
+        <canvas class="bm-scan" data-bm="scan" aria-hidden="true"></canvas>
+        <div class="bm-display" data-bm="display">
+          <div class="bm-seg" role="group" aria-label="${uiText("Room rendering", "공간 표시 방식")}">
+            <button type="button" data-bm-view="scan" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2h11M2 7h11M2 12h11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 4.99"/></svg>${uiText("Scan", "스캔")}</button>
+            <button type="button" data-bm-view="solid" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1 15 4.5v7L8 15l-7-3.5v-7L8 1Zm-7 3.5L8 8l7-3.5M8 8v7" stroke="currentColor" stroke-linejoin="round"/></svg>${uiText("Solid", "솔리드")}</button>
+          </div>
+          <span data-bm="density"></span>
+        </div>
         <svg class="bm-svg" data-bm="svg" tabindex="0" role="application" aria-label="${uiText("Sample room in 3D. Press ] or [ to move between snap targets and Enter to place a point or select. Arrow keys orbit; in first-person, W A S D move and Q E change eye height. Escape keeps the line, Backspace removes the last point.", "3D 예시 공간입니다. ] 또는 [ 키로 기준점을 옮기고 Enter로 점을 찍거나 항목을 선택하세요. 방향키로 시점을 회전합니다. 1인칭 시점에서는 W, A, S, D로 이동하고 Q, E로 눈높이를 조절합니다. Esc로 선을 남기고 Backspace로 마지막 점을 지웁니다.")}"></svg>
         <p class="bm-hint" data-bm="hint" aria-live="polite"></p>
         <div class="bm-inspect" data-bm="inspect" hidden></div>
@@ -84,23 +93,10 @@ export function mount(stage) {
     },
   ]
   elements.forEach((e) => (e.guid = "SAMPLE" + String(e.id).padStart(4, "0") + "x" + e.tag.replace("-", "")))
-  // Splat-like capture dots scattered over the surfaces (purely decorative sample density)
-  let seed = 7
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const dots = []
-  for (let i = 0; i < 260; i++) {
-    const s = rnd()
-    let p
-    if (s < 0.4) p = [rnd() * W, rnd() * D, 0]
-    else if (s < 0.6) p = [rnd() * W, D, rnd() * H]
-    else if (s < 0.8) p = [0, rnd() * D, rnd() * H]
-    else p = [W, rnd() * D, rnd() * H]
-    dots.push({ p, g: 0.35 + rnd() * 0.4 })
-  }
   // ── State
   const st = {
     mode: "distance", cam: "orbit", unit: "m", clip: false, box: [1, 1, 1],
-    orbit: { t: [W / 2, D / 2, 0.8], d: 9.5, az: -2.2, pol: 1.05 },
+    orbit: { t: [W / 2, D / 2, 1.05], d: 9.9, az: -1.16, pol: 1.04 },
     fp: { pos: [1.2, 0.8, 1.6], yaw: 0.75, pitch: -0.12 },
     lines: [], current: [], boxes: [], building: [], hover: null, snap: null, guide: null,
     selected: null, picked: null, target: -1,
@@ -127,6 +123,10 @@ export function mount(stage) {
     return { pos, fwd, right, up, focal }
   }
   const NEAR = 0.05
+  const scan = createRoomScan(q("scan"), elements, visibleElement, NEAR)
+  q("display").hidden = !scan
+  st.view = scan ? "scan" : "solid"
+  if (scan) q("density").textContent = scan.count.toLocaleString("en-US") + uiText(" points", "개 포인트")
   const toCam = (c, p) => {
     const v = sub(p, c.pos)
     return [dot(v, c.right), dot(v, c.up), dot(v, c.fwd)]
@@ -179,7 +179,7 @@ export function mount(stage) {
   }
   // Walls facing the orbit camera are cut away so the room stays readable
   function visibleElement(c, e) {
-    if (st.cam !== "orbit" || e.type !== "IfcWall") return true
+    if (st.cam !== "orbit" || !e.n || e.type === "IfcSlab") return true
     return dot(e.n, sub(c.pos, e.faces[0][0])) > 0
   }
   // ── Picking: ray against element faces
@@ -246,6 +246,16 @@ export function mount(stage) {
   }
   // ── Box building: corner → edge (horizontal) → depth (perpendicular) → height (vertical)
   const BOX_PROMPTS = [uiText("Box: click the first corner.", "상자를 그릴 첫 모서리를 클릭하세요."), uiText("Click the end of the first edge.", "첫 번째 모서리의 끝점을 클릭하세요."), uiText("Click the depth.", "깊이를 정할 지점을 클릭하세요."), uiText("Click the height.", "높이를 정할 지점을 클릭하세요.")]
+  function placeCorner(p) {
+    // Once a visitor starts building, retire only the seeded ruler.
+    if (!st.building.length && st.lines.length === 1 && st.lines[0] === sampleLine) st.lines.shift()
+    st.building = [...st.building, p]
+    st.hover = null
+    if (st.building.length === 4) {
+      st.boxes.push(st.building)
+      st.building = []
+    }
+  }
   function boxCandidate(c, sx, sy) {
     const b = st.building,
       dir = ray(c, sx, sy)
@@ -332,11 +342,7 @@ export function mount(stage) {
           perp = [-e[1], e[0], 0]
         next = add(b[1], mul(perp, dot(sub([p[0], p[1], b[0][2]], b[1]), perp)))
       } else next = [b[2][0], b[2][1], Math.max(b[2][2] + 0.1, p[2])]
-      st.building = [...b, next]
-      if (st.building.length === 4) {
-        st.boxes.push(st.building)
-        st.building = []
-      }
+      placeCorner(next)
     } else if (t.kind === "element") {
       st.picked = t.id
       st.selected = null
@@ -354,8 +360,21 @@ export function mount(stage) {
     return n
   }
   function label(g, at, text, cls = "") {
-    const t = el("text", { x: at[0], y: at[1] - 10, class: "bm-label " + cls, "text-anchor": "middle" }, g)
+    const size = vw < 450 ? 11 : 13
+    const w = Math.ceil(size * (text.length * 0.62 + 1.4))
+    const x = Math.min(vw - w / 2 - 4, Math.max(w / 2 + 4, at[0]))
+    const y = at[1] - 15
+    if (at[0] < 0 || at[0] > vw || y < 0 || y > vh) return
+    el("rect", { x: x - w / 2, y: y - size / 2 - 5, width: w, height: size + 10, rx: 6, class: "bm-badge " + cls }, g)
+    const t = el("text", { x, y, class: "bm-label " + cls, "text-anchor": "middle", "dominant-baseline": "central", style: "font-size:" + size + "px" }, g)
     t.textContent = text
+  }
+  // Keep dimensions clear of the segment itself, even on a phone.
+  function dimension(g, [a, b], text, cls) {
+    const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2
+    const vertical = Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0])
+    const side = x + 90 < vw ? 1 : -1
+    label(g, vertical ? [x + side * (vw < 450 ? 38 : 46), y + 15] : [x, y + (y > vh - 40 ? -4 : 34)], text, cls)
   }
   // Half-metre grid projected through the same camera and section limits as the slab.
   function drawGrid(c, world) {
@@ -375,10 +394,28 @@ export function mount(stage) {
     svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`)
     svg.replaceChildren()
     const world = el("g", {}, svg)
-    // faces, painter-sorted
+    const scanning = st.view === "scan"
+    q("scan").hidden = !scanning
+    q("density").hidden = !scanning || st.cam === "fp"
+    if (scanning) scan.draw(c, vw, vh, st.clip ? limits() : [W, D, H])
+    // Solid view and the selected element share the ruler's projection.
+    if (!scanning) {
+      const defs = el("defs", {}, world)
+      for (const [type, top, bottom] of [
+        ["IfcWall", "#397c91", "#163242"],
+        ["IfcDoor", "#db9b63", "#694735"],
+        ["IfcWindow", "#8ee3f9", "#4082aa"],
+        ["IfcSlab", "#214156", "#0a1928"],
+        ["IfcColumn", "#6797ae", "#28475f"],
+      ]) {
+        const fill = el("linearGradient", { id: "bm-" + type, x1: 0, y1: 0, x2: 0, y2: 1 }, defs)
+        el("stop", { offset: 0, "stop-color": top }, fill)
+        el("stop", { offset: 1, "stop-color": bottom }, fill)
+      }
+    }
     const faces = []
     for (const e of elements) {
-      if (!visibleElement(c, e)) continue
+      if ((scanning && e.id !== st.picked) || !visibleElement(c, e)) continue
       for (const f of e.faces) {
         const s = screenPoly(c, sectionPoly(f))
         if (s) faces.push({ ...s, e })
@@ -387,16 +424,16 @@ export function mount(stage) {
     faces.sort((a, b) => b.depth - a.depth)
     for (const f of faces) {
       const picked = st.picked === f.e.id
-      el("polygon", { points: f.pts.map((p) => p.join(",")).join(" "), class: `bm-face t-${f.e.type}${picked ? " is-picked" : ""}` }, world)
+      const polygon = el("polygon", { points: f.pts.map((p) => p.join(",")).join(" "), class: `bm-face t-${f.e.type}${picked ? " is-picked" : ""}` }, world)
+      if (!picked) polygon.style.fill = `url(#bm-${f.e.type})`
       if (f.e.type === "IfcSlab") drawGrid(c, world)
-    }
-    // capture dots
-    for (const d of dots) {
-      if (!insideSection(d.p)) continue
-      const v = toCam(c, d.p)
-      if (v[2] <= NEAR) continue
-      const [x, y] = proj(c, v)
-      el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: Math.max(0.6, Math.min(2.4, 14 / v[2])).toFixed(2), class: "bm-dot", "fill-opacity": d.g }, world)
+      if (f.e.type === "IfcWindow") {
+        for (const [a, b] of [[[3, D, 0.9], [3, D, 2]], [[2, D, 1.62], [4, D, 1.62]]]) {
+          if (st.clip && !insideSection(a)) continue
+          const line = screenSeg(c, a, st.clip ? b.map((v, k) => Math.min(v, limits()[k])) : b)
+          if (line) el("path", { d: `M${line[0]}L${line[1]}`, stroke: "#cef7ff" }, world)
+        }
+      }
     }
     // section box outline
     if (st.clip) {
@@ -421,7 +458,7 @@ export function mount(stage) {
         const s = screenSeg(c, pts[i], pts[i + 1])
         if (!s) continue
         el("line", { x1: s[0][0], y1: s[0][1], x2: s[1][0], y2: s[1][1], class: "bm-seg-line" + (opts.cls ? " " + opts.cls : "") }, ink)
-        if (!opts.noLabel) label(ink, [(s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2], fmtLen(len(sub(pts[i + 1], pts[i]))), opts.cls || "")
+        if (!opts.noLabel) dimension(ink, s, fmtLen(len(sub(pts[i + 1], pts[i]))), opts.cls || "")
       }
       for (const p of pts) {
         const v = toCam(c, p)
@@ -430,38 +467,67 @@ export function mount(stage) {
         el("circle", { cx: x, cy: y, r: 4.5, class: "bm-pt" + (opts.cls ? " " + opts.cls : "") }, ink)
       }
     }
-    st.lines.forEach((l, i) => drawLine(l.closed ? [...l.pts, l.pts[0]] : l.pts, { cls: st.selected === "l" + i ? "is-selected" : "" }))
+    const previewBox = st.mode === "volume" && st.lines.length === 1 && st.lines[0] === sampleLine &&
+      !st.boxes.length && !st.building.length && !st.clip && st.cam === "orbit"
+    if (!previewBox) st.lines.forEach((l, i) => drawLine(l.closed ? [...l.pts, l.pts[0]] : l.pts, { cls: st.selected === "l" + i ? "is-selected" : "" }))
     const drawBox = (b, cls = "") => {
       const g = boxGeometry(b)
-      const ring = (r) => [...r, r[0]]
-      drawLine(ring(g.base), { noLabel: true, cls })
-      if (g.h > 0) {
-        drawLine(ring(g.top), { noLabel: true, cls })
-        g.base.forEach((p, i) => drawLine([p, g.top[i]], { noLabel: true, cls }))
+      const planes = [g.top]
+      if (g.h > 0) g.base.forEach((p, i) => {
+        const j = (i + 1) % 4
+        planes.push([p, g.base[j], g.top[j], g.top[i]])
+      })
+      for (const [i, plane] of planes.entries()) {
+        const projected = screenPoly(c, plane)
+        if (!projected) continue
+        el("polygon", {
+          points: projected.pts.join(" "),
+          class: "bm-plane " + cls,
+          "fill-opacity": i === 0 ? 0.35 : i % 2 ? 0.18 : 0.09,
+        }, ink)
+      }
+      const edge = (a, b) => {
+        const line = screenSeg(c, a, b)
+        if (line) el("path", { d: `M${line[0]}L${line[1]}`, class: "bm-wire " + cls }, ink)
+      }
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4
+        edge(g.base[i], g.base[j])
+        if (g.h > 0) {
+          edge(g.top[i], g.top[j])
+          edge(g.base[i], g.top[i])
+        }
+      }
+      for (const p of g.h > 0 ? [...g.base, ...g.top] : g.base) {
+        const v = toCam(c, p)
+        if (v[2] <= NEAR) continue
+        const [x, y] = proj(c, v)
+        el("circle", { cx: x, cy: y, r: 3, class: "bm-pt " + cls }, ink)
       }
       const center = g.top.reduce((a, p) => add(a, mul(p, 0.25)), [0, 0, 0])
       const v = toCam(c, center)
       if (v[2] > NEAR) {
         const [x, y] = proj(c, v)
         label(ink, [x, y], fmtArea(g.area), cls)
-        if (g.h > 0) label(ink, [x, y + 20], fmtVol(g.volume), cls)
+        if (g.h > 0) label(ink, [x, y + 25], fmtVol(g.volume), cls)
       }
     }
+    if (previewBox) drawBox([[1, 1.15, 0], [3.6, 1.15, 0], [3.6, 2.95, 0], [3.6, 2.95, 1.5]], "is-example")
     st.boxes.forEach((b, i) => drawBox(b, st.selected === "b" + i ? "is-selected" : ""))
     // in-progress geometry + live dashed preview
     if (st.mode === "distance" && st.current.length) {
       drawLine(st.current)
-      if (st.hover) {
+      if (st.hover && len(sub(st.hover, st.current.at(-1))) > 0.001) {
         const s = screenSeg(c, st.current[st.current.length - 1], st.hover)
         if (s) {
           el("line", { x1: s[0][0], y1: s[0][1], x2: s[1][0], y2: s[1][1], class: "bm-preview" }, ink)
-          label(ink, [(s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2], fmtLen(len(sub(st.hover, st.current[st.current.length - 1]))), "is-live")
+          dimension(ink, s, fmtLen(len(sub(st.hover, st.current[st.current.length - 1]))), "is-live")
         }
       }
     }
     if (st.mode === "volume" && st.building.length) {
       const preview = st.hover ? [...st.building, st.hover] : st.building
-      if (preview.length >= 3) drawBox(preview.length === 4 ? preview : [...preview], "is-live")
+      if (preview.length >= 3) drawBox(preview, "is-live")
       else drawLine(preview, { cls: "is-live" })
     }
     if (st.hover && st.mode !== "select") {
@@ -494,9 +560,11 @@ export function mount(stage) {
       st.mode === "distance"
         ? st.current.length
           ? uiText(`${st.current.length} point${st.current.length > 1 ? "s" : ""} · Esc or Finish keeps it · Backspace removes the last point`, `점 ${st.current.length}개 · Esc 또는 ‘측정 마치기’로 선을 남기고 Backspace로 마지막 점을 지웁니다.`)
-          : uiText("Click a surface, or press ] then Enter to place a point.", "표면을 클릭하거나 ] 키로 지점을 고른 뒤 Enter로 점을 찍으세요.")
+          : st.cam === "orbit"
+            ? uiText("Click two points to measure · Drag to orbit", "두 점으로 측정 · 드래그로 회전")
+            : uiText("Click two points to measure · Drag to look around", "두 점으로 측정 · 드래그로 둘러보기")
         : st.mode === "volume"
-          ? BOX_PROMPTS[st.building.length]
+          ? previewBox ? uiText("Sample box · Click a corner to start your own.", "예시 상자입니다. 첫 모서리를 클릭해 새로 그려 보세요.") : BOX_PROMPTS[st.building.length]
           : st.cam === "fp"
             ? uiText("Picking is off in first-person · click the floor to glide there.", "1인칭 시점에서는 요소를 선택할 수 없습니다. 바닥을 클릭하면 그곳으로 이동합니다.")
             : uiText("Click a measurement or a building element.", "측정선이나 건축 요소를 클릭하세요.")
@@ -522,6 +590,7 @@ export function mount(stage) {
   function setMode(m) {
     finish()
     st.target = -1
+    st.hover = st.guide = st.snap = st.picked = null
     st.mode = m
     st.selected = null
     schedule()
@@ -543,11 +612,7 @@ export function mount(stage) {
     } else if (st.mode === "volume") {
       const p = boxCandidate(c, sx, sy)
       if (!p) return
-      st.building = [...st.building, p]
-      if (st.building.length === 4) {
-        st.boxes.push(st.building)
-        st.building = []
-      }
+      placeCorner(p)
     } else if (st.cam === "fp") {
       const h = hit(c, sx, sy)
       if (h && h.e.type === "IfcSlab") glide([h.p[0], h.p[1]])
@@ -578,7 +643,7 @@ export function mount(stage) {
     for (let i = st.boxes.length - 1; i >= 0; i--) {
       const g = boxGeometry(st.boxes[i])
       const ring = [...g.top, g.top[0]]
-      for (let k = 0; k < 4; k++) if (near(ring[k], ring[k + 1]) || near(g.base[k], g.base[(k + 1) % 4])) return "b" + i
+      for (let k = 0; k < 4; k++) if (near(ring[k], ring[k + 1]) || near(g.base[k], g.base[(k + 1) % 4]) || near(g.base[k], g.top[k])) return "b" + i
     }
     return null
   }
@@ -686,10 +751,17 @@ export function mount(stage) {
     schedule()
   })
   // ── Controls
+  const viewButtons = root.querySelectorAll("[data-bm-view]")
+  for (const button of viewButtons) button.addEventListener("click", () => {
+    st.view = button.dataset.bmView
+    for (const b of viewButtons) b.setAttribute("aria-pressed", String(b === button))
+    schedule()
+  })
   root.querySelectorAll("[data-bm-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.bmMode)))
   root.querySelectorAll("[data-bm-cam]").forEach((b) =>
     b.addEventListener("click", () => {
       st.cam = b.dataset.bmCam // instant switch, like the source
+      st.hover = st.snap = st.guide = null
       if (st.cam === "fp") st.picked = null
       schedule()
     }),
@@ -724,7 +796,8 @@ export function mount(stage) {
   })
   ro.observe(svg)
   // A first sample measurement so the result is visible before interacting
-  st.lines.push({ pts: [[0.6, 3.4, 0], [3.6, 3.4, 0], [3.6, 3.4, 2]], closed: false })
+  const sampleLine = { pts: [[0.5, 1.4, 0], [3.5, 1.4, 0], [3.5, 1.4, 2]], closed: false }
+  st.lines.push(sampleLine)
   draw()
   return () => {
     ro.disconnect()

@@ -94,10 +94,43 @@
 
 /* Room viewer */
 .bm-view {
-  background: radial-gradient(ellipse at 52% 12%, #173a48 0%, #0b202b 40%, #08141b 78%);
+  background:
+    radial-gradient(#9dcce00e 0.8px, transparent 1px) center / 18px 18px,
+    radial-gradient(ellipse at 48% 48%, #13344a 0%, #091b2a 44%, #050f19 88%);
   border-color: var(--border-strong);
 }
+.bm-scan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bm-display {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #a7c1d2;
+  font: 12px var(--mono);
+}
+.bm-display .bm-seg {
+  background: #07131eec;
+}
+.bm-display .bm-seg button {
+  padding: 0 10px;
+  min-height: 32px;
+  font-size: 12px;
+}
+.bm-display .bm-seg button[aria-pressed="true"] {
+  background: #254050;
+  color: #95ffdf;
+}
 .bm-svg {
+  position: relative;
   height: clamp(300px, min(44vw, 53vh), 570px);
 }
 .bm-grid {
@@ -129,14 +162,66 @@
   fill: #ff7a18;
   stroke: #ffb37a;
 }
-.bm-dot {
-  fill: #b4eaff;
+.bm-seg-line,
+.bm-wire {
+  filter: drop-shadow(0 1px 2px #02161e);
 }
-.bm-seg-line {
-  filter: drop-shadow(0 0 3px #58eec350);
+.bm-wire {
+  fill: none;
+  stroke: #9dffec;
+  stroke-width: 1.8;
+}
+.bm-wire.is-live,
+.bm-wire.is-example {
+  stroke-dasharray: 6 3;
+}
+.bm-plane {
+  fill: #31efcb;
+}
+.bm-plane.is-selected {
+  fill: #ff973b;
+}
+.bm-wire.is-selected {
+  stroke: #ffb37a;
+}
+.bm-badge {
+  fill: #041a24f7;
+  stroke: #82ffe6aa;
+}
+.bm-badge.is-selected {
+  stroke: #ffc794;
 }
 .bm-label {
   font-family: var(--mono);
+  stroke: none;
+  fill: #dbfff6;
+  font-weight: 500;
+}
+.bm-inspect {
+  z-index: 2;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .bm-display {
+    top: 7px;
+    left: 7px;
+  }
+  .bm-display span {
+    display: none;
+  }
+  .bm-display .bm-seg button {
+    min-height: 30px;
+  }
+  .bm-hint {
+    bottom: 6px;
+    left: 6px;
+    max-width: calc(100% - 12px);
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .bm-svg {
+    height: max(306px, 78vw);
+  }
 }
 .bm-hint {
   background: #071218e6;

@@ -95,8 +95,8 @@ export const collections: { id: string; name: string; entries: Entry[] }[] = [
         name: "Beamo",
         topic: ["Measure a space in 3D", "3D 공간 측정"],
         description: [
-          "I work on the digital twin viewer. Pick two points to measure the room or use the keyboard targets.",
-          "디지털 트윈 뷰어를 개발합니다. 두 점을 찍거나 키보드로 선택해 거리를 재 보세요.",
+          "I build Beamo’s digital twin viewer. Measure between two points or draw a box to find its volume.",
+          "Beamo의 디지털 트윈 뷰어를 개발합니다. 두 점 사이의 거리를 재거나 상자를 그려 부피를 확인해 보세요.",
         ],
         demo: "beamo",
         article: "/work/beamo/",

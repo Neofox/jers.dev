@@ -10,11 +10,11 @@ const { surface, id } = Astro.props
 
 <img
   id={id}
-  {...portraitSources("neutral", surface === "home")}
+  {...portraitSources(surface === "home" ? "grin" : "neutral", surface === "home")}
   sizes={portraitSizes[surface]}
   width="960"
   height="960"
-  alt={localeFromPath(Astro.url.pathname) === "ko" ? "차분한 표정의 Jérôme" : "Jérôme, calm"}
+  alt={surface==="home" ? "Jérôme Schaeffer" : localeFromPath(Astro.url.pathname) === "ko" ? "차분한 표정의 Jérôme" : "Jérôme, calm"}
   loading={surface === "home" ? "eager" : "lazy"}
   fetchpriority={surface === "home" ? "high" : "low"}
 />

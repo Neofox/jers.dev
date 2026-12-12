@@ -1,0 +1,426 @@
+/* The demo is a working surface. Keep the data notice and restart visible
+   without competing with the primary controls inside each tool. */
+.visual-stage[data-kind="demo"],
+.demo-mount:has(.demo) {
+  border: 1px solid #a2dbe13b;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #112a35, #0a1922 62%, #0c2129);
+  box-shadow: 0 24px 64px -32px #02090ea6;
+}
+.demo {
+  --demo-padding: clamp(14px, 2.2vw, 27px);
+  --surface: #112b36;
+  --raised: #163844;
+  --border: #abdae32b;
+  --border-strong: #96cbd35c;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--demo-padding) var(--demo-padding);
+  gap: var(--demo-padding);
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  letter-spacing: normal;
+}
+.demo > * {
+  min-width: 0;
+}
+.demo .demo-bar {
+  margin-inline: calc(-1 * var(--demo-padding));
+  padding: 9px var(--demo-padding);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  background: #b3e4ff05;
+  border-radius: 17px 17px 0 0;
+}
+.demo-tag {
+  font: 400 clamp(11px, 1.13vw, 13px) var(--mono);
+  text-transform: none;
+  letter-spacing: 0;
+  background: none;
+  color: #ccdfeb;
+  padding: 0;
+  border: 0;
+}
+.demo-tag .ui-icon {
+  width: 17px;
+  height: 17px;
+}
+.demo-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg-soft);
+  font-size: 13px;
+  min-height: 34px;
+  border-radius: 30px;
+  background: #91d4ee08;
+}
+.demo-reset:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.demo :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 2px;
+}
+.demo :is(input, select, textarea) {
+  accent-color: var(--accent);
+}
+.demo :is(button, .button):not(:disabled):active {
+  filter: brightness(0.88);
+}
+.demo button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+.demo .button-primary {
+  border-radius: 32px;
+}
+.demo .button-outline {
+  border-radius: 32px;
+}
+.demo .cf-pills {
+  position: relative;
+}
+.demo .cf-pills .cf-combo {
+  position: static;
+}
+.demo .cf-pills .cf-pop {
+  width: min(100%, 260px);
+  min-width: 0;
+  left: 0;
+  right: auto;
+}
+
+/* Room viewer */
+.bm-view {
+  background: radial-gradient(ellipse at 52% 12%, #173a48 0%, #0b202b 40%, #08141b 78%);
+  border-color: var(--border-strong);
+}
+.bm-svg {
+  height: clamp(300px, min(44vw, 53vh), 570px);
+}
+.bm-grid {
+  stroke: #79d8ec40;
+  stroke-width: 0.88;
+  pointer-events: none;
+  fill: none;
+}
+.bm-face {
+  stroke: #80b7c7;
+}
+.bm-face.t-IfcSlab {
+  fill: #112b38;
+}
+.bm-face.t-IfcWall {
+  fill: #244457ea;
+}
+.bm-face.t-IfcDoor {
+  fill: #926d53;
+}
+.bm-face.t-IfcWindow {
+  fill: #387f92;
+  stroke: #99e6ff;
+}
+.bm-face.t-IfcColumn {
+  fill: #395e75;
+}
+.bm-face.is-picked {
+  fill: #ff7a18;
+  stroke: #ffb37a;
+}
+.bm-dot {
+  fill: #b4eaff;
+}
+.bm-seg-line {
+  filter: drop-shadow(0 0 3px #58eec350);
+}
+.bm-label {
+  font-family: var(--mono);
+}
+.bm-hint {
+  background: #071218e6;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+/* Agent walkthroughs */
+.demo-enhans {
+  --eh-mono: var(--mono);
+}
+.eh-body {
+  gap: 16px;
+}
+.eh-panel,
+.eh-browser,
+.eh-result {
+  border-color: var(--border);
+  background: linear-gradient(145deg, #193844b0, #0d222d);
+}
+.eh-browser-bar {
+  background: #071720;
+  color: #b9d5de;
+}
+.eh-browser-bar > span:first-child {
+  color: #7ac4c5;
+}
+.eh-log details[open] {
+  background: #07151c60;
+}
+.eh-log details[open] summary,
+.eh-log summary:hover {
+  color: var(--accent);
+}
+.eh-product {
+  background: radial-gradient(ellipse at 50% 50%, #ffd18b1a, transparent 65%), #091923;
+}
+.eh-lamp {
+  color: #c7dce1;
+}
+.eh-lamp b {
+  color: #ffdfab;
+  box-shadow: 0 6px 20px #ffc28358;
+}
+.eh-lamp:before {
+  box-shadow: 0 -11px 19px 3px #ffcd8c2b;
+}
+.eh-product.is-picked .eh-lamp b {
+  color: #fff0cc;
+  box-shadow: 0 9px 28px 3px #ffb26270;
+}
+.eh-node[aria-pressed="true"],
+.eh-result[data-rank="1"] {
+  box-shadow: 0 0 25px #72fbca10;
+}
+.eh-node[data-state="processing"] {
+  background: #183f54;
+}
+.eh-steps,
+.eh-step-number,
+.eh-node-state,
+.eh-product > span {
+  font-family: var(--mono);
+}
+.demo .gs-panel pre,
+.demo .nh-core,
+.demo .kt-dial,
+.demo .tl-seg {
+  border-color: var(--border-strong);
+}
+.demo .gs-panel pre {
+  font-family: var(--mono);
+  background: #071720;
+  color: #b6f3de;
+}
+.demo .kt-fill {
+  filter: drop-shadow(0 0 4px #7effce45);
+}
+.demo .cf-card,
+.demo .pc-card {
+  background: linear-gradient(135deg, #173946, #0f2631);
+  border-color: var(--border);
+}
+.demo .cf-card:hover,
+.demo .pc-card:hover {
+  border-color: #8defcc80;
+}
+
+/* Personal experiments */
+.sensor .cap,
+.sensor .hour,
+.sensor .airhead span,
+.schema-builder code,
+.schema-output h3 span {
+  font: 400 13px var(--mono);
+  color: var(--muted);
+}
+.sensor .airhead {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.sensor .airhead strong {
+  font: 500 clamp(30px, 4vw, 50px) var(--font-body);
+  letter-spacing: -0.055em;
+}
+.sensor .airhead .hour {
+  font-size: 18px;
+  color: var(--accent);
+}
+.sensor button {
+  border: 1px solid var(--border-strong);
+  border-radius: 40px;
+  padding: 8px 14px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.sensor button[aria-pressed="true"] {
+  color: #d6bcff;
+  border-color: currentColor;
+}
+.sensor .overlay {
+  color: #d6bcff;
+  font: 13px var(--mono);
+  margin: 9px 0;
+}
+.sensor canvas {
+  width: 100%;
+  height: clamp(186px, 24vw, 310px);
+  display: block;
+  touch-action: pan-y;
+}
+.sensor input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  min-height: 34px;
+  cursor: ew-resize;
+}
+.schema-builder {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  align-items: start;
+  gap: 24px;
+}
+.schema-builder fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.schema-builder legend,
+.schema-output h3 {
+  padding: 0;
+  font: 500 18px var(--font-body);
+  letter-spacing: -0.04em;
+  margin-bottom: 12px;
+}
+.schema-builder label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  margin-top: 7px;
+  cursor: pointer;
+}
+.schema-builder label:has(:checked) {
+  border-color: #80ffd17a;
+  color: var(--accent);
+}
+.schema-builder input {
+  width: 18px;
+  height: 18px;
+}
+.schema-builder code {
+  margin-left: auto;
+}
+.schema-output {
+  min-width: 0;
+}
+.schema-output h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.schema-output pre {
+  font: 14px/1.6 var(--mono);
+  margin: 0;
+  background: #07161e;
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #b4ffdf;
+}
+@media (max-width: 670px) {
+  .schema-builder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .schema-output pre {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .sensor .airhead {
+    gap: 7px;
+  }
+  .sensor .airhead strong {
+    font-size: 26px;
+  }
+  .sensor .airhead .hour {
+    font-size: 14px;
+  }
+  .sensor button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .demo {
+    font-size: 14px;
+    --demo-padding: 12px;
+  }
+  .demo .demo-bar {
+    gap: 6px;
+  }
+  .demo-reset {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .demo-tag {
+    gap: 6px;
+  }
+  .demo-tag .ui-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (pointer: coarse) {
+  .demo-reset,
+  .sensor button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+  .bm-seg button,
+  .bm-actions button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .bm-seg {
+    max-width: 100%;
+  }
+}
+
+/* Start the walkthrough where the example is visible, even on short displays. */
+@media (min-width: 768px) {
+  .demo-player .eh-body:has(.eh-controls) > .eh-head {
+    display: none;
+  }
+  .demo-player .eh-controls {
+    order: -1;
+  }
+  .demo-player .eh-body:has(.eh-controls) {
+    gap: 14px;
+  }
+}
+.demo .eh-node[aria-pressed="true"]:not(:focus-visible) {
+  outline: 1px solid #91c7ed;
+  outline-offset: 2px;
+  background-color: #153744;
+}
+.demo .eh-node[data-state="completed"] {
+  border-color: var(--accent);
+}
+.demo .eh-node[data-state="error"] {
+  border-color: var(--danger);
+}

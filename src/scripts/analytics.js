@@ -45,6 +45,7 @@ export function watchDemoInteraction(stage) {
   stage.addEventListener("keydown", event => {
     if (event.target.matches("[role=application]") && (event.defaultPrevented || ["1", "2", "3"].includes(event.key))) interacted()
   }, { signal: listeners.signal })
+  return () => listeners.abort()
 }
 
 export function watchContactLinks(dialog) {

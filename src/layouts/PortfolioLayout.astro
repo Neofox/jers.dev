@@ -1,9 +1,10 @@
 ---
 import { localeFromPath, localPath } from "../i18n/locale.js"
-import Terrain from "../components/Terrain.astro"
 import Analytics from "@vercel/analytics/astro"
 import SpeedInsights from "@vercel/speed-insights/astro"
 import "../styles/globals.css"
+import "../styles/aurora.css"
+import "../styles/demos.css"
 
 interface Props {
   stage?: "work" | "study" | "career"
@@ -83,21 +84,16 @@ const socialImage = new URL(image, Astro.site)
           const detail = onIndex ? there : here
           if (!onIndex && there !== "/work/") return
           if (detail.startsWith("/work/") && detail !== "/work/") {
-            const row = onIndex ? [...document.querySelectorAll("a.entry")].find(link => pagePath(link) === detail) : null
-            share(transition, onIndex ? row?.querySelector("img") : document.querySelector("#study-preview"), "project-preview")
-            share(transition, onIndex ? row?.querySelector("strong") : document.querySelector("[data-project-name]"), "project-name")
+            const heading = onIndex ? document.querySelector(".demo-player:not([hidden]) h1") : document.querySelector("[data-project-name]")
+            share(transition, heading, "project-name")
           } else if (detail === "/career/") {
             const group = (onIndex ? location.hash : other.hash).slice(1)
             if (["3i", "enhans", "redspher"].includes(group)) {
-              const company = onIndex ? document.getElementById(group) : document.querySelector(`#career-${group} h2`)
+              const company = onIndex ? document.querySelector(`.collections a[href="#${group}"]`) : document.querySelector(`#career-${group} strong`)
               share(transition, company, "company-name")
             } else {
               share(transition, document.querySelector("[data-career-title]"), "career-label")
             }
-          } else if (detail === "/" && ["#3i", "#enhans", "#redspher"].includes(onIndex ? location.hash : other.hash)) {
-            const hash = onIndex ? location.hash : other.hash
-            const company = onIndex ? document.getElementById(hash.slice(1)) : document.querySelector(`.home-selection a[href$="/work/${hash}"] .selection-company`)
-            share(transition, company, "company-name")
           } else if (detail === "/" && !(onIndex ? other.hash : location.hash)) {
             share(transition, document.querySelector(onIndex ? "h1" : "[data-work-title]"), "work-label")
           }
@@ -153,7 +149,6 @@ const socialImage = new URL(image, Astro.site)
     <meta name="twitter:image:alt" content={imageAlt} />
   </head>
   <body data-stage={stage}>
-    {stage && <Terrain compact />}
     <slot />
     <script>
       // Keep light dismissal on browsers that predate the closedby attribute.

@@ -112,7 +112,7 @@ function init(korean) {
   let catalog = null
   let latest = null
   let shownAside = null
-  let face = "neutral"
+  let face = $("portrait-home") ? "grin" : "neutral"
   let muted = store("localStorage", KEY.muted) === "1"
   let asideTimer = 0
   let pending = 0
@@ -221,7 +221,7 @@ function init(korean) {
 
   function syncNames() {
     const name = ko ? `Jérôme의 표정 · ${shownAside ?? faceName(face)}` : `Jérôme's reaction: ${shownAside ?? face}`
-    for (const surface of surfaces) surface.button.setAttribute("aria-label", name)
+    for (const surface of surfaces) if (!surface.home) surface.button.setAttribute("aria-label", name)
   }
 
   // ─── Requests ────────────────────────────────────────────────────────
@@ -439,6 +439,8 @@ function init(korean) {
       restoreReaction()
       watchCareerEnd()
       watchStudy()
+      const opened = document.querySelector(".demo-player:not([hidden]) [data-open-item]")
+      if (opened) request("open_demo", opened.dataset.openItem)
       setTimeout(checkIdle, IDLE_MS)
     })
     .catch(() => {})
@@ -483,32 +485,6 @@ function init(korean) {
     store("sessionStorage", "portrait-last-flick", String(now))
     request("flick_portrait", "event:flick")
   })
-  const careerPortrait = dock.closest(".career-portrait")
-  if (careerPortrait && "IntersectionObserver" in window) {
-    // Hand off while most of the face is still visible. Observe the reserved space,
-    // so moving the button into the corner cannot trigger the opposite transition.
-    const threshold = 0.85
-    let initialized = false
-    let flight
-    new IntersectionObserver(([entry]) => {
-      const floating = entry.boundingClientRect.top < 0 && entry.intersectionRatio < threshold
-      const animate = initialized && motionEnabled() && !dock.hidden && dock.animate
-      initialized = true
-      if (careerPortrait.hasAttribute("data-floating") === floating) return
-      const from = dock.getBoundingClientRect()
-      flight?.cancel()
-      careerPortrait.toggleAttribute("data-floating", floating)
-      if (!animate) return
-      const to = dock.getBoundingClientRect()
-      // A jump to a deep section starts at the viewport edge, not far above it.
-      const x = from.left - to.left
-      const y = Math.max(0, from.top) - to.top
-      flight = dock.animate([
-        { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` },
-        { transform: "none" },
-      ], { duration: 420, easing: "cubic-bezier(.32, 0, .16, 1)" })
-    }, { threshold: [0, threshold, 1] }).observe(careerPortrait)
-  }
   function syncDock() {
     const stage = document.body.dataset.stage
     const show = Boolean(stage) && stage !== "home" && !document.querySelector("dialog[open]")
@@ -654,7 +630,16 @@ function init(korean) {
     $("pd-close").focus({ preventScroll: true })
     if (motionEnabled() && drawer.animate) drawer.animate(DRAWER_IN, { duration: 240, easing: EASE_OUT })
   }
-  for (const id of ["portrait-home", "portrait-dock-button", "portrait-hint"])
+  // A local expression preview is separate from the last model decision.
+  $("portrait-home")?.addEventListener("click", () => {
+    if (muted) return openDrawer()
+    const faces = ["grin", "thinking", "smile"]
+    latest = null
+    shownAside = null
+    showAside(null)
+    setFace(faces[(faces.indexOf(face) + 1) % faces.length])
+  })
+  for (const id of ["portrait-dock-button", "portrait-hint"])
     $(id)?.addEventListener("click", openDrawer)
   drawer.addEventListener("close", () => {
     syncDock()

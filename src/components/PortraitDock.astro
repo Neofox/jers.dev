@@ -51,8 +51,9 @@ const ko = localeFromPath(Astro.url.pathname) === "ko"
     const expression = JSON.parse(sessionStorage.getItem("portrait-last-reaction"))?.response?.expression
     if (localStorage.getItem("portrait-muted") !== "1" && expressions.includes(expression)) {
       for (const img of document.querySelectorAll("#portrait-home-face img, #portrait-dock-face img")) {
-        img.srcset = img.srcset.replaceAll("neutral", expression)
-        img.src = img.src.replace("neutral.webp", expression + ".webp")
+        const original = img.closest("#portrait-home-face") ? "grin" : "neutral"
+        img.srcset = img.srcset.replaceAll(original, expression)
+        img.src = img.src.replace(original + ".webp", expression + ".webp")
       }
       const tag = document.getElementById("portrait-home-tag")
       if (tag) tag.textContent = names[expression] ?? expression
@@ -87,6 +88,7 @@ const ko = localeFromPath(Astro.url.pathname) === "ko"
         <p class="pd-sent" id="pd-sent"></p>
       </div>
     </header>
+    {Astro.url.pathname.replace(/^\/ko/,"") === "/" && <p class="pd-meta">{ko?"산등성이는 코드로 그리고, 호수의 잔물결은 실시간으로 계산합니다. 사진을 누르면 AI로 만든 표정을 바꿀 수 있습니다.":"The mountains are drawn in code. The lake reflects the light in real time. Tap my portrait to try different AI-generated expressions."}</p>}
     <p class="pd-quote" id="pd-quote" hidden></p>
     <p class="pd-fallback" id="pd-fallback" data-label={ko ? "기본값" : "fallback"} hidden></p>
     <section aria-labelledby="pd-q-title">

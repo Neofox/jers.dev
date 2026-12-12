@@ -122,7 +122,8 @@ export function mount(stage) {
     }
     const right = norm(cross(fwd, [0, 0, 1]))
     const up = cross(right, fwd)
-    const focal = vh / 2 / Math.tan((st.cam === "orbit" ? 40 : 70) * Math.PI / 360)
+    const extent = st.cam === "orbit" ? Math.min(vh, vw * 0.78) : vh
+    const focal = extent / 2 / Math.tan((st.cam === "orbit" ? 40 : 70) * Math.PI / 360)
     return { pos, fwd, right, up, focal }
   }
   const NEAR = 0.05
@@ -356,6 +357,18 @@ export function mount(stage) {
     const t = el("text", { x: at[0], y: at[1] - 10, class: "bm-label " + cls, "text-anchor": "middle" }, g)
     t.textContent = text
   }
+  // Half-metre grid projected through the same camera and section limits as the slab.
+  function drawGrid(c, world) {
+    const [width, depth] = st.clip ? limits() : [W, D]
+    const grid = []
+    function line(a, b) {
+      const segment = screenSeg(c, a, b)
+      if (segment) grid.push(`M${segment[0]}L${segment[1]}`)
+    }
+    for (let x = 0.5; x < width; x += 0.5) line([x, 0, 0], [x, depth, 0])
+    for (let y = 0.5; y < depth; y += 0.5) line([0, y, 0], [width, y, 0])
+    el("path", { d: grid.join(""), class: "bm-grid" }, world)
+  }
   function draw() {
     frame = 0
     const c = camera()
@@ -375,6 +388,7 @@ export function mount(stage) {
     for (const f of faces) {
       const picked = st.picked === f.e.id
       el("polygon", { points: f.pts.map((p) => p.join(",")).join(" "), class: `bm-face t-${f.e.type}${picked ? " is-picked" : ""}` }, world)
+      if (f.e.type === "IfcSlab") drawGrid(c, world)
     }
     // capture dots
     for (const d of dots) {
@@ -704,7 +718,7 @@ export function mount(stage) {
   root.querySelectorAll("[data-bm-axis]").forEach((s) => s.addEventListener("input", () => ((st.box[+s.dataset.bmAxis] = +s.value), schedule())))
   // ── Size
   const ro = new ResizeObserver(([entry]) => {
-    vw = Math.max(280, Math.round(entry.contentRect.width))
+    vw = Math.max(1, Math.round(entry.contentRect.width))
     vh = Math.max(240, Math.round(entry.contentRect.height))
     draw()
   })

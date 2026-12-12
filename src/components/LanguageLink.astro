@@ -6,7 +6,7 @@ const alternate = localeFromPath(pathname) === "ko" ? "en" : "ko"
 const target = localPath(pathname.replace(/\/?$/, "/"), alternate)
 ---
 <a class="language-link" data-language-link={target} href={languageSwitchHref(target)} rel="nofollow" lang={alternate} hreflang={alternate}>
-  {alternate === "ko" ? "한국어" : "English"}
+  {alternate === "ko" ? "한국어" : "EN"}
 </a>
 <script>
   import { languageSwitchHref } from "../i18n/preference.js"

@@ -4,20 +4,69 @@ import LanguageLink from "./LanguageLink.astro"
 import { localPath, localeFromPath } from "../i18n/locale.js"
 const locale = localeFromPath(Astro.url.pathname)
 const ko = locale === "ko"
-interface Props { current?: "work" | "career"; workHref?: string }
+interface Props {
+  current?: "home" | "work" | "career"
+  workHref?: string
+}
 const { current, workHref = "/work/" } = Astro.props
 ---
-<header class="mast interior-mast">
-  <SiteBrand />
+
+<header class="portfolio-header">
+  <SiteBrand home={current === "home"} />
   <nav aria-label={ko ? "포트폴리오 메뉴" : "Portfolio sections"}>
-    <a href={localPath(workHref, locale)} aria-current={current === "work" ? "page" : undefined}>{ko ? "프로젝트" : "Work"}</a>
-    <a href={localPath("/career/", locale)} aria-current={current === "career" ? "page" : undefined}>{ko ? "경력" : "Career"}</a>
-    <LanguageLink />
+    <a
+      data-nav="home"
+      href={current === "home" ? "#home" : localPath("/", locale)}
+      aria-current={current === "home" ? "page" : undefined}
+    >
+      {ko ? "소개" : "About"}
+    </a>
+    <a data-nav="career" href={localPath("/career/", locale)} aria-current={current === "career" ? "page" : undefined}>
+      {ko ? "경력" : "Career"}
+    </a>
+    <a data-nav="work" href={localPath(workHref, locale)} aria-current={current === "work" ? "page" : undefined}>
+      {ko ? "작업" : "Work"}
+    </a>
   </nav>
+  <LanguageLink />
+  <button
+    type="button"
+    class="talk"
+    aria-haspopup="dialog"
+    aria-controls="contact-dialog"
+    data-focus-id="persistent-contact"
+  >
+    {ko ? "연락하기" : "Let’s talk"}
+    <span aria-hidden="true">↗</span>
+  </button>
 </header>
-<style>
-  .interior-mast { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--header-h); border-bottom: 1px solid var(--border); position: relative; }
-  nav { display: flex; gap: var(--space-5); font-size: var(--text-sm); }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; }
-  nav a[aria-current] { color: var(--accent); }
-</style>
+<dialog id="contact-dialog" closedby="any" aria-labelledby="contact-heading">
+  <div class="dialog-top">
+    <span class="eyebrow">{ko ? "연락하기" : "Let’s connect"}</span>
+    <form method="dialog"><button type="submit" class="icon-button" aria-label={ko ? "닫기" : "Close"}>×</button></form>
+  </div>
+  <div class="dialog-body">
+    <h2 id="contact-heading">{ko ? "함께 만들고 싶은 아이디어가 있으신가요?" : "Have an idea worth building?"}</h2>
+    <p>Jérôme Schaeffer<br />{ko ? "시니어 프로덕트 엔지니어 · 서울" : "Senior product engineer · Seoul"}</p>
+    <div class="detail-links">
+      <a href="mailto:jer.schaeffer@gmail.com" data-contact-channel="email">{ko ? "이메일 보내기" : "Email me"} ↗</a>
+      <a
+        href="https://www.linkedin.com/in/jerome-schaeffer/"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-contact-channel="linkedin"
+      >
+        LinkedIn ↗
+      </a>
+      <a href="https://github.com/Neofox" target="_blank" rel="noopener noreferrer" data-contact-channel="github">
+        GitHub ↗
+      </a>
+    </div>
+  </div>
+</dialog>
+<script>
+  import { watchContactLinks } from "../scripts/analytics.js"
+  const dialog = document.querySelector<HTMLDialogElement>("#contact-dialog")!
+  document.querySelector(".portfolio-header .talk")!.addEventListener("click", () => dialog.showModal())
+  watchContactLinks(dialog)
+</script>

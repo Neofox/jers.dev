@@ -1,111 +1,114 @@
 ---
-import HomeTerrain from "./HomeTerrain.astro"
 import PortraitImage from "./PortraitImage.astro"
 import { localeFromPath, localPath } from "../i18n/locale.js"
 const locale = localeFromPath(Astro.url.pathname)
 const ko = locale === "ko"
+const capabilities = [
+  {
+    title: ko ? "제품 개발" : "End to end",
+    text: ko
+      ? "인핸스에서 AI 제품의 설계부터 배포까지 맡았습니다."
+      : "At Enhans, I designed, built and deployed AI tools.",
+    label: ko ? "인핸스에서 한 일" : "My role at Enhans",
+    url: "/career/#career-enhans",
+  },
+  {
+    title: ko ? "3D 그래픽스" : "3D & graphics",
+    text: ko
+      ? "현장을 다시 방문하지 않고도 치수를 잴 수 있는 3D 뷰어를 만듭니다."
+      : "I turn 3D scans into rooms you can explore and measure.",
+    label: ko ? "공간 실측 체험" : "Measure a room",
+    url: "/work/#demo/beamo",
+  },
+  {
+    title: ko ? "AI 활용" : "Applied AI",
+    text: ko
+      ? "에이전트의 동작을 단계별로 확인할 수 있는 화면을 만듭니다."
+      : "I build interfaces that let you follow an AI agent step by step.",
+    label: ko ? "에이전트 동작 보기" : "Follow an agent",
+    url: "/work/#demo/act-1",
+  },
+  {
+    title: ko ? "리더십과 교육" : "Lead & teach",
+    text: ko
+      ? "물류 개발팀을 이끌고 풀스택 개발을 가르쳤습니다."
+      : "I’ve led a software team and taught full-stack development.",
+    label: ko ? "레드스퍼에서 한 일" : "Leading at Redspher",
+    url: "/career/#career-redspher",
+  },
+]
 ---
-<section class="stage" id="stage-home" aria-labelledby="home-title" data-focus-id="home">
-  <div class="home-grid">
-    <HomeTerrain />
-    <div id="page-intro" class="hero-copy" data-reveal>
-      <p class="eyebrow">{ko ? "시니어 프로덕트 엔지니어 · 서울" : "Senior product engineer · Seoul"}</p>
-      <h1 class="hello" id="home-title" data-focus-id="personal-heading">
-        <span class="hello-intro">{ko ? "안녕하세요," : "Hi, I’m"}</span>
-        <span class="hero-name">Jérôme</span>
-        <span class="surname">Schaeffer.</span>
-      </h1>
-      <p class="intro">{ko ? "사람들이 쓰는 화면과" : "I build the experience."}<br />{ko ? "그 뒤에서 움직이는 시스템을 만듭니다." : "And what makes it work."}</p>
 
-      <div class="home-actions">
-        <a class="button button-primary" href={localPath("/work/", locale)} data-focus-id="home-selected-work">
-          <span>{ko ? <span data-work-title>프로젝트 보기</span> : <Fragment>View <span data-work-title>work</span></Fragment>}</span> <span aria-hidden="true">→</span>
+<section class="stage" id="stage-home" aria-labelledby="home-title">
+  <div class="hero" id="page-intro">
+    <div class="headline">
+      <p class="kicker">
+        <i></i>{ko ? "시니어 프로덕트 엔지니어" : "Senior product engineer"}
+        <b>/</b>
+        {ko ? "서울" : "Seoul"}
+      </p>
+      <h1 id="home-title">Jérôme<br /> Schaeffer<span>.</span></h1>
+    </div>
+    <div class="story">
+      <p>
+        {ko ? "한 가지 직무로는 다 풀기 어려운 문제를 좋아합니다." : "I like problems that don’t fit in one job title."}
+      </p>
+      <div class="actions">
+        <a class="primary" href={localPath("/career/", locale)}>
+          <span data-career-title>{ko ? "경력 보기" : "My career"}</span><span aria-hidden="true">→</span>
+        </a>
+        <a class="years" href={localPath("/work/", locale)}>
+          <span data-work-title>{ko ? "데모 체험" : "Try the demos"}</span><span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
-    <figure class="home-person" data-reveal data-focus-id="home-portrait">
-      <div class="portrait-composition" id="portrait-composition">
-        <button
-          type="button"
-          class="portrait-home"
-          id="portrait-home"
-          aria-haspopup="dialog"
-          aria-controls="portrait-dialog"
-          aria-label={ko ? "Jérôme의 표정 · 평온" : "Jérôme's reaction: neutral"}
-        >
-          <span class="pf-face" id="portrait-home-face">
-            <PortraitImage surface="home" />
-          </span><span class="pf-tag" aria-hidden="true">
-            <i></i><span id="portrait-home-tag">{ko ? "평온" : "neutral"}</span><span class="pf-why">{ko ? "· 왜 이런 표정일까요?" : "· why this face?"}</span>
-          </span>
+    <div class="art">
+      <canvas class="back" aria-hidden="true"></canvas>
+      <button
+        class="portrait-home"
+        id="portrait-home"
+        type="button"
+        aria-label={ko ? "표정 바꾸기" : "Change my expression"}
+      >
+        <span class="pf-face" id="portrait-home-face"><PortraitImage surface="home" /></span>
+        <span class="sr-only" id="portrait-home-tag">{ko ? "활짝 웃음" : "grin"}</span>
+      </button>
+      <canvas class="floor" aria-hidden="true"></canvas>
+      <canvas class="gpu" aria-hidden="true"></canvas>
+      <div class="skybar">
+        <button class="how" type="button" id="portrait-hint" aria-haspopup="dialog" aria-controls="portrait-dialog">
+          <span>{ko ? "장면 제작 과정" : "Behind the scenes"}</span><span aria-hidden="true">↗</span>
         </button>
-        <p class="portrait-aside is-home" id="portrait-home-aside" aria-hidden="true"></p>
       </div>
-      <figcaption>
-        <p class="portrait-hint">
-          {ko ? "프로젝트를 둘러보면 AI가 그에 맞춰 표정을 바꿉니다." : "An AI model reacts to the projects you explore."} <button
-            type="button"
-            class="portrait-hint-button"
-            id="portrait-hint"
-            aria-haspopup="dialog"
-            aria-controls="portrait-dialog"
-          >
-            {ko ? "왜 이런 표정일까요?" : "Why this face?"}
-          </button>
-        </p>
-        <a
-          class="text-link"
-          href={localPath("/career/", locale)}
-          data-focus-id="home-about"
-        >
-          {ko ? "제 경력을 소개합니다" : "A little more about me"} <span aria-hidden="true">→</span>
-        </a>
-      </figcaption>
-    </figure>
-    <div class="home-experience">
-      <p class="intro-detail">
-        {ko
-          ? "11년 넘게 프론트엔드, 풀스택, AI/AX 분야에서 제품 화면과 백엔드 시스템, 3D 뷰어, 팀에서 쓰는 AI 도구를 만들었습니다. 사용자가 만나는 화면부터 이를 뒷받침하는 시스템까지, 여러 팀과 함께 개발합니다."
-          : "11+ years across frontend, full-stack and AI/AX work: product interfaces, backend systems, 3D viewers and the AI tools teams use. I connect the work people see with the systems and collaboration behind it."}
-      </p>
-      <nav class="home-selection" data-reveal aria-labelledby="home-selection-label">
-        <p class="eyebrow" id="home-selection-label">{ko ? "주요 경력" : "Selected professional experience"}</p>
-        <ul>
-          <li>
-            <a href={localPath("/work/#3i", locale)} data-project="3i" data-focus-id="home-3i">
-              <span class="selection-company">{ko ? "쓰리아이 (3i)" : "3i"}</span><span class="selection-role">
-                {ko ? "프론트엔드 개발자 · AX 엔지니어" : "Frontend Developer & AX Engineer"}
-              </span><span class="selection-scope">Beamo · Pivo · AI/AX</span><span
-                class="selection-arrow"
-                aria-hidden="true"
-              >
-                →
-              </span>
+    </div>
+    <p class="portrait-aside is-home" id="portrait-home-aside" aria-hidden="true"></p>
+  </div>
+  <div class="skills">
+    <h2 class="cap">
+      {ko ? "제가 팀에 기여하는 방식" : "What I bring to a team"}<small>{ko ? "경력 11년 이상" : "11+ years"}</small>
+    </h2>
+    <div class="choices">
+      {
+        capabilities.map(({ title, text, label, url }) => (
+          <article>
+            <h3>
+              <canvas aria-hidden="true" />
+              {title}
+            </h3>
+            <p>{text}</p>
+            <a href={localPath(url, locale)}>
+              <>
+                <span>{label}</span>
+                <span aria-hidden="true">→</span>
+              </>
             </a>
-          </li>
-          <li>
-            <a href={localPath("/work/#enhans", locale)} data-project="enhans" data-focus-id="home-enhans">
-              <span class="selection-company">{ko ? "인핸스 (Enhans)" : "Enhans"}</span><span class="selection-role">{ko ? "프론트엔드 개발자" : "Frontend Developer"}</span><span
-                class="selection-scope"
-              >
-                {ko ? "AI 제품 · LLM 에이전트 · ACT-1" : "AI products · LLM agents · ACT-1"}
-              </span><span class="selection-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href={localPath("/work/#redspher", locale)} data-project="rubiwin" data-focus-id="home-rubiwin">
-              <span class="selection-company">Redspher</span><span class="selection-role">
-                {ko ? "풀스택 개발자 · 팀 리드" : "Full-stack Developer & Team Lead"}
-              </span><span class="selection-scope">{ko ? "Rubiwin · Supplier Portal" : "Rubiwin & Supplier Portal"}</span><span
-                class="selection-arrow"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </a>
-          </li>
-        </ul>
-      </nav>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>
+<script>
+  import { mountAurora } from "../scripts/terrain/aurora.js"
+  mountAurora(document.getElementById("stage-home"))
+</script>

@@ -13,3 +13,10 @@ export const demoLoaders = {
   enhansCompare: () => import("../demos/enhans-compare.js"),
   enhansRecorder: () => import("../demos/enhans-recorder.js"),
 }
+
+// These standalone experiments have no catalog entry or server-side reaction.
+export const galleryLoaders = {
+  ...demoLoaders,
+  air: () => import("../demos/bedroom-air.js"),
+  schema: () => import("../demos/jscheam.js"),
+}

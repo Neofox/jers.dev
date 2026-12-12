@@ -1,7 +1,7 @@
 import { visuals } from "../data/project-visuals.js"
 import { icon } from "./icons.js"
 import { localPath } from "../i18n/locale.js"
-import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
+import { selectAnalyticsStudy } from "./analytics.js"
 
 ;(function () {
   "use strict"
@@ -578,7 +578,6 @@ import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
       ? t("Reduced motion follows your device setting", "기기의 동작 줄이기 설정을 따릅니다")
       : ""
     if (!on) {
-      resetPortrait()
       document.getAnimations?.().forEach((a) => a.cancel())
     }
   }
@@ -703,8 +702,8 @@ import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
     if ($("detail-dialog").open) $("detail-dialog").close()
     if ($("image-dialog").open) $("image-dialog").close()
     document.querySelectorAll(".stage").forEach((el) => (el.hidden = el.id !== "stage-" + r.stage))
-    document.querySelectorAll(".site-nav a").forEach((a) => {
-      if (a.dataset.nav === r.stage && r.stage !== "work") a.setAttribute("aria-current", "page")
+    document.querySelectorAll(".portfolio-header [data-nav]").forEach((a) => {
+      if (a.dataset.nav === r.stage) a.setAttribute("aria-current", "page")
       else a.removeAttribute("aria-current")
     })
     if (activeStage === "work" && stageChanged) {
@@ -715,7 +714,6 @@ import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
     }
     activeStage = r.stage
     document.body.dataset.stage = r.stage
-    if (stageChanged) resetPortrait()
     // Legacy links (#work/<id>/<chapter>/<section>) land on the matching part of a scrolling page.
     let scrollTarget = null
     if (r.stage === "work") {
@@ -1396,21 +1394,11 @@ import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
           <a href="/assets/resume-ko.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="ko" data-focus-id="resume-korean"><span>${t("KO · Current", "KO · 최신본")}</span><strong lang="ko">한국어</strong><small lang="ko">이력서 PDF 열기 ↗</small></a>
           <a href="/assets/resume-en.pdf" target="_blank" rel="noopener noreferrer" type="application/pdf" hreflang="en" data-focus-id="resume-english"><span>${t("EN · Earlier version", "EN · 이전 버전")}</span><strong lang="en">English</strong><small>${t("Open résumé PDF ↗", "영문 이력서 PDF 열기 ↗")}</small></a>
         </div>`
-    } else {
-      $("dialog-label").textContent = t("Let’s connect", "연락하기")
-      $("dialog-body").innerHTML = `<h2 id="dialog-title" data-focus-id="contact-heading">${t("Have an idea<br>worth building?", "함께 만들고 싶은<br>아이디어가 있으신가요?")}</h2>
-        <p>Jérôme Schaeffer<br>${t("Senior product engineer · Seoul", "시니어 프로덕트 엔지니어 · 서울")}</p>
-        <div class="detail-links">
-          <a href="mailto:jer.schaeffer@gmail.com" data-contact-channel="email">${t("Email me", "이메일 보내기")} ↗</a>
-          ${ext("LinkedIn", "https://www.linkedin.com/in/jerome-schaeffer/", "linkedin")}
-          ${ext("GitHub", "https://github.com/Neofox", "github")}
-        </div>`
     }
     $("detail-dialog").showModal()
     $("dialog-close").focus({ preventScroll: true })
     animateIn($("detail-dialog"), true)
   }
-  watchContactLinks($("detail-dialog"))
   $("detail-dialog").addEventListener("close", () => {
     if (dialogOpener?.isConnected && !dialogOpener.closest("[hidden]")) dialogOpener.focus({ preventScroll: true })
   })
@@ -1443,48 +1431,6 @@ import { selectAnalyticsStudy, watchContactLinks } from "./analytics.js"
   document.addEventListener("click", (e) => {
     if (e.target.closest?.('a[href$=".pdf"]')) emitRepeatable("download_resume", "event:resume")
   })
-  // Pointer response is input-driven only, never an ambient loop.
-  let portraitFrame = 0
-  const portrait = $("portrait-composition")
-  function resetPortrait() {
-    if (portraitFrame) {
-      cancelAnimationFrame(portraitFrame)
-      portraitFrame = 0
-    }
-    if (portrait) {
-      portrait.style.setProperty("--px", "0px")
-      portrait.style.setProperty("--py", "0px")
-    }
-  }
-  portrait.addEventListener("pointermove", (e) => {
-    if (!motionEnabled() || activeStage !== "home" || e.pointerType !== "mouse") return
-    const r = portrait.getBoundingClientRect()
-    if (!r.width || !r.height) return
-    const x = Math.max(-7, Math.min(7, ((e.clientX - r.left - r.width / 2) / r.width) * 14)),
-      y = Math.max(-7, Math.min(7, ((e.clientY - r.top - r.height / 2) / r.height) * 14))
-    if (portraitFrame) cancelAnimationFrame(portraitFrame)
-    portraitFrame = requestAnimationFrame(() => {
-      portrait.style.setProperty("--px", x + "px")
-      portrait.style.setProperty("--py", y + "px")
-      portraitFrame = 0
-    })
-  })
-  portrait.addEventListener("pointerleave", resetPortrait)
-  window.addEventListener("blur", resetPortrait)
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) resetPortrait()
-  })
-
-  function updateClock() {
-    $("seoul-time").textContent = new Intl.DateTimeFormat(ko ? "ko-KR" : "en-GB", {
-      timeZone: "Asia/Seoul",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date())
-  }
-  updateClock()
-  setInterval(updateClock, 60000)
   syncMotion()
   renderRoute()
 })()

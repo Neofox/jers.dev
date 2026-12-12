@@ -1,11 +1,10 @@
 ---
 import PortfolioLayout from "../layouts/PortfolioLayout.astro"
 import PortraitDock from "../components/PortraitDock.astro"
-import SiteBrand from "../components/SiteBrand.astro"
+import InteriorHeader from "../components/InteriorHeader.astro"
 import Home from "../components/Home.astro"
 import Work from "../components/Work.astro"
-import LanguageLink from "../components/LanguageLink.astro"
-import { localeFromPath, localPath } from "../i18n/locale.js"
+import { localeFromPath } from "../i18n/locale.js"
 import { preferredLanguage } from "../i18n/preference.js"
 import { languageTargets } from "../i18n/pages"
 
@@ -47,12 +46,11 @@ const title = ko ? "Jérôme Schaeffer — 시니어 프로덕트 엔지니어" 
 const description = ko
   ? "서울에서 일하는 시니어 프로덕트 엔지니어 Jérôme Schaeffer의 포트폴리오입니다. 11년 넘게 프론트엔드, 풀스택, 디지털 트윈, AI/AX 분야에서 개발한 Beamo, Pivo 등의 프로젝트를 소개합니다."
   : "Senior product engineer in Seoul with 11+ years across frontend, full-stack, digital twins and AI/AX. Explore Beamo, Pivo, AI products and selected work."
-const socialDescription = ko ? "사람들이 쓰는 화면과 그 뒤에서 움직이는 시스템을 만듭니다." : "I build the experience. And what makes it work."
+const socialDescription = ko ? "한 가지 직무로는 다 풀기 어려운 문제를 좋아합니다." : "I like problems that don’t fit in one job title."
 ---
 
 <PortfolioLayout path="/" {title} {description} {socialDescription}>
     <Fragment slot="head">
-      <link rel="preload" as="image" type="image/webp" href="/assets/terrain-ridge.webp" fetchpriority="high" />
       {cleanEnglishChoice && <script is:inline>
         const url = new URL(location.href)
         url.searchParams.delete("switchTo")
@@ -62,49 +60,14 @@ const socialDescription = ko ? "사람들이 쓰는 화면과 그 뒤에서 움�
     <div id="portfolio">
       <a class="skip" href="#main" data-focus-id="skip-navigation">{ko ? "본문 바로가기" : "Skip to content"}</a>
       <div class="shell">
-        <header class="site-header" data-focus-id="portfolio-header">
-          <div class="header-inner">
-            <SiteBrand home />
-            <nav class="site-nav" aria-label={ko ? "포트폴리오 메뉴" : "Portfolio sections"}>
-              <a href={localPath("/work/", locale)} data-nav="work" data-focus-id="nav-work">{ko ? "프로젝트" : "Work"}</a><a
-                href={localPath("/career/", locale)}
-                data-nav="career"
-                data-focus-id="nav-career"
-              >
-                {ko ? "경력" : "Career"}
-              </a>
-            </nav>
-            <div class="header-actions">
-              <LanguageLink />
-              <span class="location">{ko ? "서울" : "Seoul"} <span id="seoul-time"></span></span><button
-                type="button"
-                class="text-button header-resume"
-                data-dialog="resume"
-                data-focus-id="header-resume"
-                aria-haspopup="dialog"
-                aria-controls="detail-dialog"
-              >
-                {ko ? "이력서" : "Résumé"}
-              </button><button
-                type="button"
-                class="button button-outline contact-link"
-                data-dialog="contact"
-                data-focus-id="persistent-contact"
-                aria-haspopup="dialog"
-                aria-controls="detail-dialog"
-              >
-                {ko ? "연락하기" : "Let’s talk"}
-              </button>
-            </div>
-          </div>
-        </header>
+        <InteriorHeader current="home" />
         <main id="main" tabindex="-1" data-focus-id="portfolio-main">
           <Home />
           <Work />
         </main>
         <footer class="site-footer" data-focus-id="persistent-navigation">
           <div class="footer-inner">
-            <p class="footer-note">{ko ? "프론트엔드부터 백엔드와 AI까지, 호기심을 따라 만들었습니다." : "Frontend, backend, AI. Made with curiosity."}</p><button
+            <button type="button" class="text-button" data-dialog="resume" aria-haspopup="dialog" aria-controls="detail-dialog">{ko ? "이력서" : "Résumé"} <span aria-hidden="true">↗</span></button><button
               type="button"
               class="motion-toggle"
               id="motion-toggle"

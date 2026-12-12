@@ -1,6 +1,6 @@
 # jers.dev
 
-Jérôme Schaeffer’s portfolio. Astro serves the approved OpenDesign experience and a living portrait whose reactions are decided server-side by OpenAI's Decisions API.
+Jérôme Schaeffer’s portfolio. Astro serves the bilingual Aurora portfolio and a living portrait whose reactions are decided server-side by OpenAI's Decisions API.
 
 ## Run
 
@@ -17,14 +17,16 @@ Set `OPENAI_API_KEY` in the git-ignored `.env.local`. It is server-only. No key 
 
 The English portfolio is at `/` and the Korean edition at `/ko/`, with matching career and project pages. The homepage honors the visitor’s explicit language choice (a one-year first-party cookie), then their browser’s preferred supported language. Direct article and career links open in the language of their URL. Old `/en` and `/fr` URLs lead to the homepage; both English and Korean résumé PDFs are available from the résumé dialog. Project views use shareable URL fragments.
 
-The November 2026 Open Design refresh uses visual case summaries, screenshot thumbnails, labelled animated illustrations, expandable full case studies and a complete career timeline. Illustrations respect the motion toggle and reduced-motion preferences, and pause offscreen. Existing project, screenshot and story-section fragments still resolve; legacy detail-section links open the full case automatically, and legacy story page numbers are accepted. The Korean résumé is current; the English PDF is explicitly labelled as an earlier version.
+The homepage pairs a procedural mountain scene with gentle water rendered in WebGPU or Canvas. The Work gallery opens interactive demos directly at `/work/#demo/<slug>` and links to full case studies. The Career timeline accepts links such as `/career/#career-enhans`. Illustrations respect the motion toggle and reduced-motion preferences, and pause offscreen. Existing project, screenshot and story-section fragments still resolve; legacy detail-section links open the full case automatically, and legacy story page numbers are accepted. The Korean résumé is current; the English PDF is explicitly labelled as an earlier version.
 
-The updated professional content follows the latest Korean résumé, including Beamo and AI/AX at 3i. Thirteen working demos cover five 3i products, four Enhans projects and four independent projects. The Enhans case includes ACT-1, the AIAP workflow editor, Select LLM and the browser action recorder. The Pivo demos also link to their product captures. They use synthetic data and local behavior with no production API calls. The AI/AX overview is labelled as an illustration. See [the source evidence and simplifications](docs/work-demos-evidence.md). Private 3i repositories were consulted read-only; their code and private site captures are not included in the portfolio.
+The updated professional content follows the latest Korean résumé, including Beamo and AI/AX at 3i. Thirteen working demos cover five 3i products, four Enhans projects and four independent projects. Two additional local samples show a simulated night of CO₂ readings for Bedroom Air and a JSON Schema field picker for jscheam. They use no personal readings or server-side portrait requests. The Enhans case includes ACT-1, the AIAP workflow editor, Select LLM and the browser action recorder. The Pivo demos also link to their product captures. They use synthetic data and local behavior with no production API calls. The AI/AX overview is labelled as an illustration. See [the source evidence and simplifications](docs/work-demos-evidence.md). Private 3i repositories were consulted read-only; their code and private site captures are not included in the portfolio.
 
 ## Source
 
 - `src/pages/index.astro` and `src/components/`: prerendered portfolio pages and sections.
 - `src/styles/globals.css`: local fonts, layout and motion preferences.
+- `src/scripts/terrain/aurora.js` and `terrain.wgsl` draw the landscape and lake.
+- `src/data/work.ts` and `src/scripts/gallery.js` define the collections, bilingual introductions and demo navigation.
 - `src/scripts/portfolio.js`: navigation, case studies, accessible dialogs, and the `portrait:trigger` events the living portrait reacts to.
 - `src/demos/`: one on-demand module per working demo. A demo exports `mount(stage)` and can return a cleanup function. The loader disposes it on navigation or restart. Pivo Meet can return a Solid renderer’s disposal function from the same entry point when the v8 integration is available.
 - `src/scripts/portrait.js`: the living portrait in the browser (faces, dock, speech bubble, mute, "why this face?" drawer).

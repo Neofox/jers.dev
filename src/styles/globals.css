@@ -4877,9 +4877,9 @@ html[data-motion="off"] .portrait-aside:not(.is-shown) {
   html:active-view-transition-type(study-open) .opening .lead { view-transition-name: study-lead; }
   ::view-transition-new(study-headline) { animation: study-intro 330ms cubic-bezier(.16,.8,.24,1) 35ms both; }
   ::view-transition-new(study-lead) { animation: study-intro 280ms cubic-bezier(.16,.8,.24,1) 85ms both; }
-  html:active-view-transition-type(timeline-in) .career-item:nth-child(1) { view-transition-name: career-first; }
-  html:active-view-transition-type(timeline-in) .career-item:nth-child(2) { view-transition-name: career-second; }
-  html:active-view-transition-type(timeline-in) .career-item:nth-child(3) { view-transition-name: career-third; }
+  html:active-view-transition-type(timeline-in) .career-item:nth-child(1) summary { view-transition-name: career-first; }
+  html:active-view-transition-type(timeline-in) .career-item:nth-child(2) summary { view-transition-name: career-second; }
+  html:active-view-transition-type(timeline-in) .career-item:nth-child(3) summary { view-transition-name: career-third; }
   ::view-transition-new(career-first), ::view-transition-new(career-second), ::view-transition-new(career-third) {
     animation: timeline-arrive 320ms cubic-bezier(.2,.72,.24,1) both;
   }

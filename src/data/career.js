@@ -1,106 +1,150 @@
+// For cross-border roles, the first place is the initial illustration.
+/** @type {readonly {
+ *   id: string, start: string, end?: string, company: string, role: string,
+ *   places: ("seoul" | "metz" | "livange" | "france" | "luxembourg")[],
+ *   skills: [string, string], description: string, project?: string
+ * }[]} */
 export const chapters = [
   {
     id: "3i",
-    date: "Sep 2025 — present",
+    start: "2025-09",
     company: "3i",
     role: "Frontend Developer & AX Engineer",
+    places: ["seoul"],
+    skills: ["3D rendering", "AI adoption"],
     description:
-      "I develop the Beamo digital-twin viewer, maintain and extend four core Vue 3 web apps as the sole frontend developer, built the CS/QA intranet and public coach catalog, and run company-wide Claude adoption with MCP integrations.",
+      "At Enhans, I built interfaces for AI agents. Today I lead 3i’s rollout of Claude, build 3D viewers with Three.js and own the frontend of four Vue apps.",
     project: "3i",
   },
   {
     id: "enhans",
-    date: "Mar 2024 — Sep 2025",
+    start: "2024-03",
+    end: "2025-09",
     company: "Enhans",
     role: "Frontend Developer",
+    places: ["seoul"],
+    skills: ["AI workflows", "Frontend architecture"],
     description:
-      "I built React/Next.js AI products and SaaS prototypes from architecture to deployment, including AIAP, Enhans Model, Select LLM, ACT-1, Synergy and Chrome extensions.",
+      "I took AI products from architecture to deployment with React and Next.js. To help people follow what an AI agent was doing, I built interfaces that showed each step as it happened.",
     project: "enhans",
   },
   {
     id: "wcoding",
-    date: "Mar — Nov 2023",
+    start: "2023-03",
+    end: "2023-11",
     company: "WCODING",
     role: "Full-stack Web Development Instructor",
+    places: ["seoul"],
+    skills: ["Curriculum design", "Mentoring"],
     description:
-      "I designed curriculum and projects, reviewed learners’ work and mentored them, teaching HTML, CSS, JavaScript, PHP and MySQL.",
+      "After leading developers in Europe, I moved into the classroom in Seoul. I designed a full-stack course for adults and helped students work through their own code in one-on-one reviews.",
   },
   {
     id: "redspher",
-    date: "Feb 2021 — Mar 2023",
+    start: "2021-02",
+    end: "2023-03",
     company: "Redspher",
     role: "Full-stack Developer & Team Lead",
+    places: ["luxembourg", "france"],
+    skills: ["Team leadership", "Product planning"],
     description:
-      "I led a development team and built a React/TypeScript/Node logistics portal for transport orders, supplier bidding and real-time chat, coordinating with PMs and POs and mentoring developers. My work included development and leadership on Supplier Portal.",
-    project: "rubiwin",
+      "I started leading a team of three developers while still writing code. I worked with product owners to decide what to build next and mentored the team as we shipped it.",
+    project: "redspher",
   },
   {
     id: "flash",
-    date: "Feb 2017 — Feb 2021",
+    start: "2017-02",
+    end: "2021-02",
     company: "Flash Europe International",
     role: "Full-stack Developer",
+    places: ["france", "luxembourg"],
+    skills: ["React migration", "Node.js microservices"],
     description:
-      "I refactored, deployed and tested legacy PHP, built Node microservices and worked on a gradual migration to React. My Flash Europe International and Redspher work included Rubiwin and Supplier Portal.",
-    project: "rubiwin",
+      "I learned how to modernize software people depended on every day. I moved PHP screens into React in stages, built Node.js services and improved how we tested and deployed changes.",
+    project: "redspher",
   },
   {
     id: "opcoding",
-    date: "Nov 2015 — Feb 2017",
+    start: "2015-11",
+    end: "2017-02",
     company: "OpCoding",
     role: "Full-stack Web Developer",
+    places: ["metz"],
+    skills: ["REST APIs", "Service design"],
     description:
-      "I built a Laravel REST API for the Luxembourg tennis federation’s event workflows, and Symfony/PostgreSQL logistics microservices for authentication, location and files.",
+      "I dug deeper into backend design, building a REST API in Laravel. In logistics, I learned to split authentication, location tracking and file storage into separate services.",
   },
   {
     id: "olkypay",
-    date: "Mar — Nov 2015",
+    start: "2015-03",
+    end: "2015-11",
     company: "Olkypay",
     role: "Web Developer",
+    places: ["livange"],
+    skills: ["Web interfaces", "PHP & databases"],
     description:
-      "I worked on the frontend and backend of an online banking and payment application with Symfony and MariaDB.",
+      "My first job took me through the whole stack. I worked on online banking and payments, from the screens customers used to the Symfony code and MariaDB database behind them.",
   },
 ]
 
 const koreanCareer = {
   "3i": {
-    date: "2025년 9월 — 현재",
     company: "쓰리아이 (3i)",
     role: "프론트엔드 개발자 · AX 엔지니어",
-    description: "Beamo 디지털 트윈 뷰어를 개발합니다. Vue 3 기반 핵심 웹 앱 네 개의 프론트엔드를 단독으로 맡아 유지보수하고 기능을 확장합니다. CS·QA 인트라넷과 공개 승마 코치 검색 서비스를 구축했고, MCP 연동과 함께 전사 Claude 도입을 맡고 있습니다.",
+    skills: ["3D 렌더링", "전사 AI 도입"],
+    description: "인핸스에서는 AI 에이전트의 인터페이스를 만들었습니다. 지금은 쓰리아이에서 전사 Claude 도입을 이끌고, Three.js로 3D 뷰어를 개발하며 Vue 앱 네 개의 프론트엔드를 혼자 맡고 있습니다.",
   },
   enhans: {
-    date: "2024년 3월 — 2025년 9월",
     company: "인핸스 (Enhans)",
     role: "프론트엔드 개발자",
-    description: "React와 Next.js로 AI 제품과 SaaS 프로토타입을 설계부터 배포까지 개발했습니다. AIAP, Enhans Model, Select LLM, ACT-1, Synergy와 Chrome 확장 프로그램을 담당했습니다.",
+    skills: ["AI 워크플로", "프론트엔드 설계"],
+    description: "React와 Next.js로 AI 제품을 설계부터 배포까지 맡았습니다. 사용자가 AI 에이전트의 작업 과정을 따라갈 수 있도록 각 단계를 실시간으로 보여 주는 인터페이스를 만들었습니다.",
   },
   wcoding: {
-    date: "2023년 3월 — 11월",
     role: "풀스택 웹 개발 강사",
-    description: "HTML, CSS, JavaScript, PHP, MySQL을 가르쳤습니다. 교육과정과 실습 프로젝트를 설계하고, 수강생의 작업을 검토하며 멘토링했습니다.",
+    skills: ["교육과정 설계", "멘토링"],
+    description: "유럽에서 개발팀을 이끌다가 서울에서 강의를 시작했습니다. 성인을 위한 풀스택 개발 과정을 설계하고, 일대일 코드 리뷰를 통해 수강생들이 직접 작성한 코드에서 문제를 찾아 해결하도록 도왔습니다.",
   },
   redspher: {
-    date: "2021년 2월 — 2023년 3월",
     role: "풀스택 개발자 · 팀 리드",
-    description: "개발팀을 이끌며 React, TypeScript, Node.js로 운송 주문, 운송사 입찰, 실시간 채팅을 지원하는 물류 포털을 만들었습니다. PM·PO와 일정을 조율하고 개발자를 멘토링했으며, Supplier Portal의 개발과 팀 운영을 함께 맡았습니다.",
+    skills: ["개발팀 리딩", "제품 기획"],
+    description: "직접 코드를 작성하면서 개발자 세 명으로 구성된 팀을 이끌기 시작했습니다. 제품 책임자와 함께 개발 우선순위를 정하고 기능을 출시하는 과정에서 팀원들을 멘토링했습니다.",
   },
   flash: {
-    date: "2017년 2월 — 2021년 2월",
     role: "풀스택 개발자",
-    description: "기존 PHP 코드를 리팩터링하고 테스트와 배포를 맡았습니다. Node.js 마이크로서비스를 개발하며 React로 점진적으로 전환했습니다. Flash Europe International과 Redspher에서 Rubiwin과 Supplier Portal 개발에 참여했습니다.",
+    skills: ["React 전환", "Node.js 마이크로서비스"],
+    description: "매일 쓰이는 서비스를 운영하면서 기술을 바꾸는 법을 배웠습니다. 기존 PHP 화면을 단계적으로 React로 옮기고 Node.js 마이크로서비스를 개발하며 테스트와 배포 방식을 개선했습니다.",
   },
   opcoding: {
-    date: "2015년 11월 — 2017년 2월",
     role: "풀스택 웹 개발자",
-    description: "룩셈부르크 테니스 연맹의 대회 운영에 필요한 Laravel REST API를 개발했습니다. 물류 서비스에서는 Symfony와 PostgreSQL로 인증, 위치, 파일을 처리하는 마이크로서비스를 만들었습니다.",
+    skills: ["REST API", "서비스 설계"],
+    description: "Laravel로 REST API를 만들며 백엔드 설계를 깊이 익혔습니다. 물류 시스템에서는 인증, 위치 추적, 파일 저장 기능을 각각 독립된 서비스로 나누는 법을 배웠습니다.",
   },
   olkypay: {
-    date: "2015년 3월 — 11월",
     role: "웹 개발자",
-    description: "Symfony와 MariaDB를 사용해 인터넷 뱅킹·결제 서비스의 프론트엔드와 백엔드를 개발했습니다.",
+    skills: ["웹 인터페이스", "PHP와 데이터베이스"],
+    description: "첫 직장에서 인터넷 뱅킹과 결제 서비스를 개발했습니다. 고객이 보는 화면부터 Symfony로 작성한 서버 코드와 MariaDB 데이터베이스까지 두루 다뤘습니다.",
   },
 }
 
 export function careerChapters(locale) {
-  return locale === "ko" ? chapters.map(chapter => ({ ...chapter, ...koreanCareer[chapter.id] })) : chapters
+  const ko = locale === "ko"
+  const monthName = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" })
+  const month = (date) => ko ? Number(date.slice(5)) + "월" : monthName.format(new Date(date))
+  const full = (date) => ko ? date.slice(0, 4) + "년 " + month(date) : month(date) + " " + date.slice(0, 4)
+
+  return chapters.map((chapter) => {
+    const { start, end } = chapter
+    const year = start.slice(0, 4)
+    const sameYear = year === end?.slice(0, 4)
+    const from = sameYear && !ko ? month(start) : full(start)
+    const until = end ? (sameYear && ko ? month(end) : full(end)) : (ko ? "현재" : "Present")
+    return {
+      ...chapter,
+      ...(ko ? koreanCareer[chapter.id] : {}),
+      year,
+      month: month(start),
+      date: from + " — " + until,
+    }
+  })
 }
